@@ -15,7 +15,7 @@ fi
 
 sudo apt-get update
 sudo apt-get upgrade -y
-sudo apt-get install -y git zsh tmux curl unzip build-essential fzf eza zoxide neovim htop ripgrep neofetch stow cloc
+sudo apt-get install -y git zsh tmux curl unzip build-essential fzf eza zoxide neovim htop ripgrep stow cloc
 
 # Install lazygit
 LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | \grep -Po '"tag_name": *"v\K[^"]*')
@@ -31,6 +31,20 @@ fi
 
 if ! command -v atuin &>/dev/null; then
   curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh
+fi
+
+# Install JetBrainsMono Nerd Font (needed for starship icons)
+if ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
+  mkdir -p "$HOME/.local/share/fonts/JetBrainsMono"
+  curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz | \
+    tar -xJ -C "$HOME/.local/share/fonts/JetBrainsMono" --wildcards '*.ttf'
+  fc-cache -f
+fi
+
+# Use the Nerd Font in Ptyxis (default Ubuntu terminal), if present
+if gsettings list-schemas 2>/dev/null | grep -qx org.gnome.Ptyxis; then
+  gsettings set org.gnome.Ptyxis use-system-font false
+  gsettings set org.gnome.Ptyxis font-name 'JetBrainsMono Nerd Font Mono 11'
 fi
 
 if grep -qEi "(Microsoft|WSL)" /proc/version >/dev/null 2>&1; then

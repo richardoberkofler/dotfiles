@@ -1,5 +1,6 @@
 gui:
   showIcons: true
 git:
-  pagers:
+  diffRenderers:
     - colorArg: always
+      type: rawGit

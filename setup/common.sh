@@ -6,17 +6,21 @@ if ! command -v uv >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | sh
 fi
 
+# Bun (used for the ccusage Claude Code status line). SHELL=/bin/sh stops the
+# installer from appending to ~/.zshrc; PATH is set in zshrc/.zshrc instead.
+if ! command -v bun >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin/bun" ]; then
+    curl -fsSL https://bun.sh/install | SHELL=/bin/sh bash
+fi
+
 echo "[*] Setting ZSH as default shell..."
 
 CURRENT_SHELL=$(getent passwd "$USER" | cut -d: -f7)
 ZSH_PATH=$(command -v zsh)
 
 if [ "$(basename "$CURRENT_SHELL")" = "zsh" ]; then
+    # NOTE: this file is sourced by install.sh, so never `exit` here
     echo "zsh is already the default shell. No changes made."
-    exit 0
-fi
-
-if [ -n "$ZSH_PATH" ] && grep -Fxq "$ZSH_PATH" /etc/shells; then
+elif [ -n "$ZSH_PATH" ] && grep -Fxq "$ZSH_PATH" /etc/shells; then
     chsh -s "$ZSH_PATH"
 else
     echo "Valid zsh path not found in /etc/shells. Falling back to default known path..."
@@ -25,7 +29,6 @@ else
     elif grep -Fxq "/bin/zsh" /etc/shells; then
         chsh -s /bin/zsh
     else
-        echo "No valid zsh path found in /etc/shells. Aborting."
-        exit 1
+        echo "No valid zsh path found in /etc/shells. Skipping chsh."
     fi
 fi

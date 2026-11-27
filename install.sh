@@ -44,6 +44,23 @@ source setup/common.sh
 
 echo "[*] Stowing dotfiles ..."
 
-stow -R */
+STOW_PACKAGES=(atuin claude git lazygit nix starship tmux zshrc)
+
+# Make sure ~/.claude is a real directory so stow links only settings.json
+# instead of symlinking the whole ~/.claude (sessions, cache, ...) into the repo
+mkdir -p "$HOME/.claude"
+
+# Installers (atuin, uv, ...) may create regular files that block stow; back them up
+for pkg in "${STOW_PACKAGES[@]}"; do
+  while IFS= read -r -d '' f; do
+    target="$HOME/${f#"$pkg"/}"
+    if [ -e "$target" ] && [ ! -L "$target" ] && [ ! -d "$target" ]; then
+      echo "Backing up $target -> $target.bak"
+      mv "$target" "$target.bak"
+    fi
+  done < <(find "$pkg" -type f -print0)
+done
+
+stow -R "${STOW_PACKAGES[@]}"
 
 echo "[*] Done. Restart your terminal or run: `exec zsh`"

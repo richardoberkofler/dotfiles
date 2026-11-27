@@ -1,7 +1,2 @@
---ignore=.gitignore
---ignore=README.md
 --ignore=DS_Store
---ignore=install.sh
---ignore=./setup/*
---ignore=./windows_terminal/*
---ignore=./tmux/.config/tmux/plugins/*
+--ignore=\.config/tmux/plugins
