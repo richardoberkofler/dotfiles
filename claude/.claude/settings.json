@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "disableBypassPermissionsMode": "disable",
+    "blockWritesOutsideWorkingDirectories": true,
+    "disableAutoMode": "disable"
+  },
+  "disableClaudeAiConnectors": true,
+  "disableBundledSkills": true,
+  "disableRemoteControl": true,
+  "disableWorkflows": true,
+  "disableSkillShellExecution": true,
+  "statusLine": {
+    "type": "command",
+    "command": "~/.bun/bin/bun ~/.bun/bin/ccusage statusline",
+    "padding": 0
+  },
+  "enabledPlugins": {
+    "mattpocock-skills@claude-plugins-official": true
+  },
+  "theme": "dark-ansi",
+  "enableArtifact": false
+}
