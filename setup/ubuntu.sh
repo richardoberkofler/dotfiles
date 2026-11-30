@@ -75,8 +75,10 @@ fi
 
 # starship from its installer: apt's version (1.22) doesn't know all modules
 # configured in starship/.config/starship.toml (e.g. [cpp])
-if ! command -v starship &>/dev/null; then
-  curl -sS https://starship.rs/install.sh | sh -s -- -y
+# Into ~/.local/bin (on PATH via zshrc/.zshrc), so the installer needs no sudo of its own
+if ! command -v starship &>/dev/null && [ ! -x "$HOME/.local/bin/starship" ]; then
+  mkdir -p "$HOME/.local/bin"
+  curl -sS https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"
 fi
 
 # Install JetBrainsMono Nerd Font (needed for starship icons)
