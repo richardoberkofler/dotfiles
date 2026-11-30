@@ -58,7 +58,19 @@
       "Bash(gh release list*)",
       "Bash(gh release view*)",
       "Bash(gh auth status)",
-      "Bash(git ls-remote*)"
+      "Bash(git ls-remote*)",
+      "Bash(git add*)",
+      "Bash(git mv*)",
+      "Bash(git rm --cached*)",
+      "Bash(git switch*)",
+      "Bash(git merge*)",
+      "Bash(git stash)",
+      "Bash(git stash push*)",
+      "Bash(git stash pop*)",
+      "Bash(git stash apply*)",
+      "Bash(git worktree add*)",
+      "Bash(git worktree remove*)",
+      "Bash(git worktree prune*)"
     ],
     "deny": [
       "Bash(sudo*)",
@@ -127,7 +139,11 @@
       "Bash(git branch *-f*)",
       "Bash(git tag *-d*)",
       "Bash(git worktree *--force*)",
-      "Bash(git worktree * -f*)"
+      "Bash(git worktree * -f*)",
+      "Bash(git switch -f*)",
+      "Bash(git switch * -f*)",
+      "Bash(git switch *--force*)",
+      "Bash(git switch *--discard-changes*)"
     ],
     "defaultMode": "acceptEdits",
     "disableBypassPermissionsMode": "disable",
@@ -158,18 +174,7 @@
     "excludedCommands": [
       "glab *",
       "gh *",
-      "git commit*",
-      "git merge*",
-      "git rebase*",
-      "git cherry-pick*",
-      "git revert*",
-      "git tag*",
-      "git fetch*",
-      "git pull*",
-      "git push*",
-      "git ls-remote*",
-      "git clone*",
-      "git submodule*"
+      "git *"
     ],
     "network": {
       "allowedDomains": [
