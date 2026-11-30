@@ -16,7 +16,7 @@ fi
 sudo apt-get update
 sudo apt-get upgrade -y
 # bubblewrap + socat: required by the Claude Code sandbox
-sudo apt-get install -y git zsh tmux curl unzip build-essential fzf eza zoxide neovim htop \
+sudo apt-get install -y git zsh tmux curl unzip build-essential fzf eza zoxide htop \
   ripgrep stow cloc wl-clipboard jq direnv bubblewrap socat fontconfig \
   git-delta bat fd-find tealdeer
 

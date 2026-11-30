@@ -36,4 +36,4 @@ jobs:
           jq empty claude/.claude/settings.json
 
       - name: stow dry run
-        run: stow -n -v -t "$HOME" atuin claude git lazygit nix starship tmux zshrc
+        run: stow -n -v -t "$HOME" atuin claude git lazygit starship tmux zshrc

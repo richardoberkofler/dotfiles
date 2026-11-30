@@ -14,7 +14,7 @@ else
 fi
 
 # bubblewrap + socat: required by the Claude Code sandbox
-sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide neovim htop \
+sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide htop \
   ripgrep atuin jq playerctl cloc direnv glab github-cli bubblewrap socat \
   git-delta bat fd tealdeer \
   python-pip python-setuptools python-wheel python-build
@@ -27,12 +27,6 @@ fi
 
 # pipx's ~/.local/bin is on PATH via zshrc/.zshrc (no `pipx ensurepath`, which edits it)
 yay -S --needed --noconfirm python-pipx
-
-if ! command -v nix &>/dev/null; then
-  echo "Installing nix..."
-  # zshrc/.zshrc sources the nix profile itself
-  sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --no-daemon --no-modify-profile
-fi
 
 if grep -qEi "(Microsoft|WSL)" /proc/version >/dev/null 2>&1; then
     export DISPLAY=:0

@@ -27,23 +27,29 @@ bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 
 # --- Zinit Plugin Manager (load early for plugin lazy loading) ---
+# zinit and every plugin are pinned to a commit: they run on every shell start,
+# so updates should be deliberate. To update one: change its hash, then `zinit update <plugin>`.
 if [[ ! -f ~/.zinit/bin/zinit.zsh ]]; then
   mkdir -p ~/.zinit
   git clone https://github.com/zdharma-continuum/zinit ~/.zinit/bin
+  git -C ~/.zinit/bin checkout -q d7b10fcab51ea034aa7df5d241604b3e6bf46449
 fi
 source ~/.zinit/bin/zinit.zsh
 
 # --- Plugins (lazy load where possible) ---
-zinit wait lucid for zdharma-continuum/fast-syntax-highlighting
+zinit wait lucid for \
+  ver'4672ad5dd9ad68a7effc1476d65afb7c584ce2b3' zdharma-continuum/fast-syntax-highlighting
+zinit ice ver'85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5'
 zinit light zsh-users/zsh-autosuggestions
+zinit ice ver'80894dac232285a66df20c75ad21310640ffcb7d'
 zinit light zsh-users/zsh-completions
 
 # --- Completion System ---
 autoload -Uz compinit && compinit -d ~/.zcompdump
 
 zinit wait lucid for \
-  joshskidmore/zsh-fzf-history-search \
-  Aloxaf/fzf-tab
+  ver'35df458f7d9478fa88c74af762dcd296cdfd485d' joshskidmore/zsh-fzf-history-search \
+  ver'24105b15714bfec37989ed5c5b6e60f572253019' Aloxaf/fzf-tab
 
 # --- Completion Styles & FZF-Tab ---
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
@@ -114,7 +120,6 @@ path=(
   /usr/local/texlive/*/bin/x86_64-linux(N/On[1])   # newest TeX Live, if installed
 )
 export PATH
-[[ -e $HOME/.nix-profile/etc/profile.d/nix.sh ]] && . "$HOME/.nix-profile/etc/profile.d/nix.sh"
 
 # --- Starship Prompt ---
 eval "$(starship init zsh)"

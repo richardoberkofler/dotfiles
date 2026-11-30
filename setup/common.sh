@@ -25,8 +25,10 @@ if command -v tldr >/dev/null 2>&1; then
 fi
 
 # tmux plugin manager; tmux.conf runs it from here. Install the plugins with prefix + I.
+# Pinned to a commit, like the zsh plugins in zshrc/.zshrc
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
     git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+    git -C "$HOME/.tmux/plugins/tpm" checkout -q e261deb1b47614eed3400089ce7197dc68acc4eb
 fi
 
 echo "[*] Setting ZSH as default shell..."

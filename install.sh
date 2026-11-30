@@ -51,7 +51,7 @@ source setup/common.sh
 
 echo "[*] Stowing dotfiles ..."
 
-STOW_PACKAGES=(atuin claude git lazygit nix starship tmux zshrc)
+STOW_PACKAGES=(atuin claude git lazygit starship tmux zshrc)
 
 # Make sure ~/.claude is a real directory so stow links only settings.json
 # instead of symlinking the whole ~/.claude (sessions, cache, ...) into the repo
