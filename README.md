@@ -1,24 +1,17 @@
 # dotfiles
 
-## Prerequisites
+My shell, git, tmux, editor and Claude Code setup for Arch Linux and Ubuntu, natively or under WSL. One script installs the tools and links the configs into place with [GNU Stow](https://www.gnu.org/software/stow/).
 
-Install sudo, git & openssh
+## Setting up a new machine
 
-### Arch Linux
-
-```bash
-pacman -Sy --noconfirm sudo git openssh
-```
-
-### Ubuntu
+**1. Install the basics**
 
 ```bash
-sudo apt-get install -y git openssh-client
+sudo apt-get install -y git openssh-client   # Ubuntu
+pacman -Syu --noconfirm sudo git openssh     # Arch Linux (as root)
 ```
 
-### SSH access to GitHub
-
-The repo is cloned over SSH, so set up a key first:
+**2. Give the machine SSH access to GitHub.** The repo is cloned over SSH, and the installer stops early without it.
 
 ```bash
 ssh-keygen -t ed25519 -C "$(whoami)@$(hostname)"
@@ -26,10 +19,64 @@ cat ~/.ssh/id_ed25519.pub   # add at https://github.com/settings/keys
 ssh -T git@github.com       # should greet you by username
 ```
 
-## Install
+**3. Run the installer**
 
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/richardoberkofler/dotfiles/main/install.sh)"
 ```
 
-Works on Arch Linux and Ubuntu, natively or under WSL. The installer stops early if `ssh -T git@github.com` doesn't authenticate.
+It clones the repo to `~/dotfiles`, installs the packages for your distro (`setup/`), makes zsh the default shell, and links every config into `$HOME`. Then open a new terminal, and in tmux press prefix + `I` once to install its plugins.
+
+Rerunning `~/dotfiles/install.sh` is safe: it pulls, installs whatever is missing, and relinks. `--no-pull` skips the pull.
+
+## What's inside
+
+Each top-level folder is a stow package whose contents mirror `$HOME`:
+
+| Package | Configures |
+| --- | --- |
+| `zshrc` | zsh: zinit plugins, PATH, aliases, starship prompt, zoxide, atuin history, direnv |
+| `git` | git config (delta as pager, SSH signing), global ignore, GitHub identity (`~/.config/git/github`) |
+| `tmux` | tmux and its plugins |
+| `atuin`, `lazygit`, `starship` | those tools |
+| `vscode` | VS Code user settings (Linux; under WSL, VS Code reads its settings on Windows) |
+| `claude` | Claude Code settings and the global `CLAUDE.md` |
+
+Not linked: `windows_terminal/` lives on the Windows side, so copy it there by hand.
+
+## Everyday use
+
+- **Edit configs in the repo.** They're linked, so changes apply right away. After adding a *new* file to a package, link it with `stow -R <package>`.
+- **Python venvs** activate through direnv, only in folders you've allowed:
+  `echo 'source .venv/bin/activate' > .envrc && direnv allow`
+- **On Ubuntu**, `bat` and `fd` are aliases for Debian's `batcat` and `fdfind`.
+
+## Updating plugins
+
+Everything that runs on every shell start is pinned, so updates are deliberate:
+
+| What | Pinned in | To update |
+| --- | --- | --- |
+| zinit and zsh plugins | `ver'<commit>'` in `zshrc/.zshrc` | change the hash, then `zinit update <plugin>` |
+| tmux plugins | `#<tag>` in `tmux/.config/tmux/tmux.conf` | change the tag, then prefix + `U` |
+| TPM | commit in `setup/common.sh` | change the hash, then check it out in `~/.tmux/plugins/tpm` |
+| ccusage | version in `setup/common.sh` | change it, then `bun add -g ccusage@<version>` |
+
+`tmux-fzf-url` has no release tags, so it follows its default branch. lazygit and starship come from their official releases rather than apt, because the configs use options apt's older versions don't know.
+
+## Claude Code
+
+`claude/.claude/settings.json` runs Claude's shell commands in a sandbox: writes stay in the working directory, network goes to an allowlist of domains, and credential files and session sockets are hidden. git, gh and glab need SSH keys, signing and their logins, so they run outside the sandbox when called on their own and are governed by permission rules instead: reads are allowed, commits and pushes ask, force-pushes are denied. `claude/.claude/CLAUDE.md` tells Claude how to work within this.
+
+A few consequences worth knowing:
+
+- Claude can't edit its own settings file. Change it yourself, e.g. by copying a proposal over it.
+- git commands aimed at paths outside the working directory still run sandboxed. Creating or removing a worktree in a sibling folder (`git worktree add ../…`) has to happen in a normal terminal.
+- The sandbox hides sockets under `/run/user/1000`. If your uid isn't 1000, `install.sh` warns; adjust those paths in the settings.
+
+## Testing
+
+Every push runs [CI](.github/workflows/ci.yml):
+
+- **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks and a stow dry run.
+- **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin pins, starship config, and that no installer edited the repo.

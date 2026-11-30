@@ -24,6 +24,10 @@ zsh -i -c '
     whence -p $t >/dev/null || { echo "missing: $t" >&2; exit 1; }
   done'
 
+echo "[*] starship accepts its config (an older starship warns on unknown modules)"
+warnings=$(starship prompt 2>&1 >/dev/null)
+[[ -z $warnings ]] || fail "starship warns: $warnings"
+
 echo "[*] Claude Code status line runs"
 "$HOME/.bun/bin/bun" "$HOME/.bun/bin/ccusage" --version
 
@@ -40,8 +44,9 @@ tmux new-session -d -s ci
 plugin_dir=$(tmux show-environment -g TMUX_PLUGIN_MANAGER_PATH | cut -d= -f2)
 tmux kill-server
 grep -oP '@plugin "\K[^"#]+#[^"]+' "$HOME/.config/tmux/tmux.conf" | while IFS='#' read -r repo tag; do
-  got=$(git -C "$plugin_dir/${repo##*/}" describe --tags --exact-match)
-  [[ $got == "$tag" ]] || fail "$repo is at $got, expected $tag"
+  # A commit can carry several tags (catppuccin: v2.1 and v2.1.3), so check all of them
+  tags=$(git -C "$plugin_dir/${repo##*/}" tag --points-at HEAD)
+  grep -qxF "$tag" <<<"$tags" || fail "$repo is at tags [${tags//$'\n'/ }], expected $tag"
 done
 
 echo "[*] No installer edited tracked files (e.g. appended to .zshrc)"

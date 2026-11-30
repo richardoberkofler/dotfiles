@@ -27,7 +27,7 @@ apt_install git zsh tmux curl unzip build-essential fzf eza zoxide htop \
   git-delta bat fd-find tealdeer
 
 # Packaged since Ubuntu 25.04; older releases (e.g. WSL on 24.04) use the fallbacks below
-for pkg in atuin glab starship; do
+for pkg in atuin glab; do
   if apt-cache show "$pkg" >/dev/null 2>&1; then
     apt_install "$pkg"
   fi
@@ -73,6 +73,8 @@ if ! command -v glab &>/dev/null; then
   echo "glab is not packaged for this Ubuntu release; install it from https://gitlab.com/gitlab-org/cli/-/releases"
 fi
 
+# starship from its installer: apt's version (1.22) doesn't know all modules
+# configured in starship/.config/starship.toml (e.g. [cpp])
 if ! command -v starship &>/dev/null; then
   curl -sS https://starship.rs/install.sh | sh -s -- -y
 fi
