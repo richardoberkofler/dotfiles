@@ -59,4 +59,12 @@
 [url "git@gitlab.tugraz.at:"]
 	insteadOf = https://gitlab.tugraz.at/
 
+# GitHub override (must stay below [user]); relative to this file: ~/.config/git/github
+[includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
+	path = github
+[includeIf "hasconfig:remote.*.url:ssh://git@github.com/**"]
+	path = github
+[includeIf "hasconfig:remote.*.url:https://github.com/**"]
+	path = github
+
 

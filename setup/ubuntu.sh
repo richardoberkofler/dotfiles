@@ -15,22 +15,44 @@ fi
 
 sudo apt-get update
 sudo apt-get upgrade -y
-sudo apt-get install -y git zsh tmux curl unzip build-essential fzf eza zoxide neovim htop ripgrep stow cloc wl-clipboard
+# bubblewrap + socat: required by the Claude Code sandbox
+sudo apt-get install -y git zsh tmux curl unzip build-essential fzf eza zoxide neovim htop \
+  ripgrep stow cloc wl-clipboard jq direnv bubblewrap socat
 
-# Install lazygit
-LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | \grep -Po '"tag_name": *"v\K[^"]*')
-curl -Lo ./lazygit/lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/download/v${LAZYGIT_VERSION}/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz"
-tar xf ./lazygit/lazygit.tar.gz -C ./lazygit
-sudo install ./lazygit/lazygit -D -t /usr/local/bin/
-rm ./lazygit/lazygit.tar.gz ./lazygit/lazygit ./lazygit/LICENSE ./lazygit/README.md
+# Packaged since Ubuntu 25.04; older releases (e.g. WSL on 24.04) use the fallbacks below
+for pkg in lazygit atuin glab; do
+  if apt-cache show "$pkg" >/dev/null 2>&1; then
+    sudo apt-get install -y "$pkg"
+  fi
+done
+
+if ! command -v lazygit &>/dev/null; then
+  case "$(uname -m)" in
+    aarch64 | arm64) lazygit_arch=arm64 ;;
+    *) lazygit_arch=x86_64 ;;
+  esac
+  lazygit_version=$(curl -fsSL "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": *"v\K[^"]*')
+  lazygit_tmp=$(mktemp -d)
+  curl -fsSLo "$lazygit_tmp/lazygit.tar.gz" \
+    "https://github.com/jesseduffield/lazygit/releases/download/v${lazygit_version}/lazygit_${lazygit_version}_Linux_${lazygit_arch}.tar.gz"
+  tar xf "$lazygit_tmp/lazygit.tar.gz" -C "$lazygit_tmp" lazygit
+  sudo install "$lazygit_tmp/lazygit" -D -t /usr/local/bin/
+  rm -rf "$lazygit_tmp"
+fi
+
+if ! command -v atuin &>/dev/null; then
+  # Installs to ~/.atuin/bin; PATH is set in zshrc/.zshrc, not by the installer
+  curl --proto '=https' --tlsv1.2 -LsSf https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh |
+    ATUIN_NO_MODIFY_PATH=1 sh
+fi
+
+if ! command -v glab &>/dev/null; then
+  echo "glab is not packaged for this Ubuntu release; install it from https://gitlab.com/gitlab-org/cli/-/releases"
+fi
 
 # Install starship
 if ! command -v starship &>/dev/null; then
   curl -sS https://starship.rs/install.sh | sh -s -- -y
-fi
-
-if ! command -v atuin &>/dev/null; then
-  curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh
 fi
 
 # Install JetBrainsMono Nerd Font (needed for starship icons)

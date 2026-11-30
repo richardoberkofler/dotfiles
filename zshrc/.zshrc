@@ -88,10 +88,20 @@ if [[ -n $WSL_DISTRO_NAME ]]; then
   alias winget='winget.exe'
   alias gitlab-runner='gitlab-runner.exe'
 fi
-path+=('/home/richard/.dotnet/tools')
-path+=('/usr/local/texlive/2025/bin/x86_64-linux')
-path+=("$HOME/.bun/bin")
+
+# --- PATH ---
+# Set here, not by installers: they would append to this file, a symlink into the dotfiles repo
+typeset -U path
+path=(
+  "$HOME/.local/bin"   # uv, pipx, Claude Code
+  "$HOME/.atuin/bin"   # atuin, when installed by its own installer
+  $path
+  "$HOME/.bun/bin"
+  "$HOME/.dotnet/tools"
+  /usr/local/texlive/*/bin/x86_64-linux(N/On[1])   # newest TeX Live, if installed
+)
 export PATH
+[[ -e $HOME/.nix-profile/etc/profile.d/nix.sh ]] && . "$HOME/.nix-profile/etc/profile.d/nix.sh"
 
 # --- Starship Prompt ---
 eval "$(starship init zsh)"
@@ -112,18 +122,8 @@ function _atuin_precmd() {
 }
 precmd_functions+=(_atuin_precmd)
 
-# --- Python venv auto-activation ---
-function auto_venv_activate() {
-    if [[ -f .venv/bin/activate ]]; then
-        source .venv/bin/activate
-    fi
-}
-autoload -U add-zsh-hook
-add-zsh-hook chpwd auto_venv_activate
-auto_venv_activate
-
-# --- Custom Environment ---
-[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
-[ -f "$HOME/.atuin/bin/env" ] && . "$HOME/.atuin/bin/env"
-
-if [ -e /home/richard/.nix-profile/etc/profile.d/nix.sh ]; then . /home/richard/.nix-profile/etc/profile.d/nix.sh; fi # added by Nix installer
+# --- direnv (per-directory environments, e.g. Python venvs) ---
+# A folder's .envrc only runs after `direnv allow`, unlike auto-sourcing
+# .venv/bin/activate, which runs code from any cloned repo on cd.
+# For a venv: echo 'source .venv/bin/activate' > .envrc && direnv allow
+command -v direnv &>/dev/null && eval "$(direnv hook zsh)"

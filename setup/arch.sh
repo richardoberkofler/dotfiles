@@ -13,7 +13,10 @@ else
   sudo localectl set-locale LANG=de_AT.UTF-8
 fi
 
-sudo pacman -Syu --noconfirm git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide neovim htop ripgrep atuin jq playerctl cloc python-pip python-setuptools python-wheel python-build
+# bubblewrap + socat: required by the Claude Code sandbox
+sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide neovim htop \
+  ripgrep atuin jq playerctl cloc direnv glab bubblewrap socat \
+  python-pip python-setuptools python-wheel python-build
 
 if ! command -v yay &>/dev/null; then
   echo "Installing yay (AUR helper)..."
@@ -21,12 +24,13 @@ if ! command -v yay &>/dev/null; then
   (cd /tmp/yay && makepkg -si --noconfirm)
 fi
 
-yay -Sy --noconfirm python-pipx
-python -m pipx ensurepath
+# pipx's ~/.local/bin is on PATH via zshrc/.zshrc (no `pipx ensurepath`, which edits it)
+yay -S --needed --noconfirm python-pipx
 
 if ! command -v nix &>/dev/null; then
   echo "Installing nix..."
-  sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --no-daemon
+  # zshrc/.zshrc sources the nix profile itself
+  sh <(curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install) --no-daemon --no-modify-profile
 fi
 
 if grep -qEi "(Microsoft|WSL)" /proc/version >/dev/null 2>&1; then

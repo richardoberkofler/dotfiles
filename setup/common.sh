@@ -2,8 +2,15 @@
 
 echo "[*] Installing common CLI tools..."
 
+# Installers below must not edit ~/.zshrc (a symlink into this repo): PATH is
+# set in zshrc/.zshrc instead.
 if ! command -v uv >/dev/null 2>&1; then
-    curl -LsSf https://astral.sh/uv/install.sh | sh
+    curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
+fi
+
+# Claude Code (installs to ~/.local/bin)
+if ! command -v claude >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/claude" ]; then
+    curl -fsSL https://claude.ai/install.sh | bash
 fi
 
 # Bun (used for the ccusage Claude Code status line). SHELL=/bin/sh stops the
