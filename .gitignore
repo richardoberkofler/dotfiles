@@ -1,6 +1,5 @@
-.DS_Store
 tmux/plugins/
-raycast
 fzf
 history.txt
 tmux/.config/tmux/plugins
+claude-audit/

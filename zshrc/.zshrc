@@ -1,6 +1,6 @@
 # --- Appearance ---
-export LSCOLORS="exfxcxdxbxegedabagacad"
-export CLICOLOR=true
+# Sets LS_COLORS, which the completion list-colors style below uses
+eval "$(dircolors -b)"
 
 # --- Editor ---
 export EDITOR=code

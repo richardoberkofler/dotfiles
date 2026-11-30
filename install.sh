@@ -2,7 +2,7 @@
 
 set -euo pipefail
 
-# Customize this with your GitHub URL
+# Cloned over SSH: set up a GitHub SSH key first (see README)
 DOTFILES_REPO="git@github.com:richardoberkofler/dotfiles.git"
 DOTFILES_DIR="$HOME/dotfiles/"
 
@@ -18,6 +18,12 @@ if [ "$NO_PULL" = true ]; then
 elif [ -z "${CI:-}" ]; then
   echo "[*] Cloning dotfiles..."
   if [ ! -d "$DOTFILES_DIR" ]; then
+    # `ssh -T` exits 1 even on success, so check GitHub's greeting instead
+    ssh_greeting=$(ssh -o BatchMode=yes -T git@github.com 2>&1 || true)
+    if [[ $ssh_greeting != *"successfully authenticated"* ]]; then
+      echo "No SSH access to GitHub. Set up an SSH key first (see README), then rerun." >&2
+      exit 1
+    fi
     echo "Cloning dotfiles..."
     mkdir -p "$DOTFILES_DIR"
     git clone "$DOTFILES_REPO" "$DOTFILES_DIR"
@@ -36,8 +42,9 @@ if [ -f /etc/arch-release ]; then
   source setup/arch.sh
 elif [ -f /etc/debian_version ]; then
   source setup/ubuntu.sh
-elif [ "$(uname)" == "Darwin" ]; then
-  source setup/macos.sh
+else
+  echo "Unsupported OS: only Arch Linux and Ubuntu (native or WSL) are supported." >&2
+  exit 1
 fi
 
 source setup/common.sh
@@ -63,4 +70,4 @@ done
 
 stow -R "${STOW_PACKAGES[@]}"
 
-echo "[*] Done. Restart your terminal or run: `exec zsh`"
+echo '[*] Done. Restart your terminal or run: exec zsh'

@@ -159,8 +159,8 @@ history_filter = [
     "^pass( |$)",
     "^gopass( |$)",
     "^secret-tool( |$)",
-    "^bw( |$) (Bitwarden CLI)",
-    "^op( |$) (1Password CLI)",
+    "^bw( |$)",       # Bitwarden CLI
+    "^op( |$)",       # 1Password CLI
     "^vault( |$)",
     "^sleep( |$)",
     "^mkdir( |$)",

@@ -7,7 +7,7 @@ Bash runs in a sandbox: writes are limited to the working directories, network t
 - Run git from inside the target directory (`cd` into the worktree). Don't use git's global options (`git -C`, `git -c`, `git --no-pager`): they always need approval, and output is never paged here anyway.
 - Run commands that change state or discard work as their own Bash call: `git commit`, `push`, `rebase`, `reset --hard`, `clean`, `restore`, `checkout -- <path>`, `stash drop`, `branch -D`, and `glab`/`gh` create, update, note, close, merge. Never chain them with read-only lookups: the user must be able to approve or reject each one on its own.
 - Loops that expand a loop variable (`for i in …; do … $i`) always need approval. For repeated work, write a script and run it instead.
-- Put scratch files and scripts in `.scratch/` at the repo root (add it to `.git/info/exclude`), not in `/tmp`. Writes outside the working directories are blocked, and the user wants to see these files.
+- Put scratch files and scripts in `.scratch/` at the repo root (ignored globally), not in `/tmp`. Writes outside the working directories are blocked, and the user wants to see these files.
 
 # When something is blocked
 
