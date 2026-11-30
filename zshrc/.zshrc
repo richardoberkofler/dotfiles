@@ -3,7 +3,8 @@
 eval "$(dircolors -b)"
 
 # --- Editor ---
-export EDITOR=code
+# --wait: block until the file is closed, so callers (crontab -e, git rebase -i, ...) see the edits
+export EDITOR='code --wait'
 
 # --- History Settings ---
 HISTFILE=~/.zsh_history
