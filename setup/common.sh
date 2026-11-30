@@ -19,6 +19,12 @@ if ! command -v bun >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin/bun" ]; then
     curl -fsSL https://bun.sh/install | SHELL=/bin/sh bash
 fi
 
+# ccusage: the status line in claude/.claude/settings.json runs ~/.bun/bin/ccusage.
+# Pinned like the shell plugins; to update, change the version and rerun.
+if [ ! -x "$HOME/.bun/bin/ccusage" ]; then
+    "$HOME/.bun/bin/bun" add -g ccusage@20.1.2
+fi
+
 # tealdeer (tldr) needs its page cache downloaded once
 if command -v tldr >/dev/null 2>&1; then
     tldr --update
@@ -37,17 +43,18 @@ echo "[*] Setting ZSH as default shell..."
 CURRENT_SHELL=$(getent passwd "$(id -un)" | cut -d: -f7)
 ZSH_PATH=$(command -v zsh)
 
+# chsh via sudo: plain chsh asks for the password itself, which fails without a terminal
 if [ "$(basename "$CURRENT_SHELL")" = "zsh" ]; then
     # NOTE: this file is sourced by install.sh, so never `exit` here
     echo "zsh is already the default shell. No changes made."
 elif [ -n "$ZSH_PATH" ] && grep -Fxq "$ZSH_PATH" /etc/shells; then
-    chsh -s "$ZSH_PATH"
+    sudo chsh -s "$ZSH_PATH" "$(id -un)"
 else
     echo "Valid zsh path not found in /etc/shells. Falling back to default known path..."
     if grep -Fxq "/usr/bin/zsh" /etc/shells; then
-        chsh -s /usr/bin/zsh
+        sudo chsh -s /usr/bin/zsh "$(id -un)"
     elif grep -Fxq "/bin/zsh" /etc/shells; then
-        chsh -s /bin/zsh
+        sudo chsh -s /bin/zsh "$(id -un)"
     else
         echo "No valid zsh path found in /etc/shells. Skipping chsh."
     fi

@@ -13,8 +13,9 @@ else
   sudo localectl set-locale LANG=de_AT.UTF-8
 fi
 
-# bubblewrap + socat: required by the Claude Code sandbox
-sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide htop \
+# bubblewrap + socat: required by the Claude Code sandbox.
+# -Syu (full upgrade) is deliberate: Arch doesn't support installing on a partially upgraded system.
+sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide htop stow \
   ripgrep atuin jq playerctl cloc direnv glab github-cli bubblewrap socat \
   git-delta bat fd tealdeer \
   python-pip python-setuptools python-wheel python-build

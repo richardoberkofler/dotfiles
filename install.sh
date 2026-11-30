@@ -51,7 +51,8 @@ source setup/common.sh
 
 echo "[*] Stowing dotfiles ..."
 
-STOW_PACKAGES=(atuin claude git lazygit starship tmux zshrc)
+# windows_terminal/ isn't stowed: its settings live on the Windows side
+STOW_PACKAGES=(atuin claude git lazygit starship tmux vscode zshrc)
 
 # Make sure ~/.claude is a real directory so stow links only settings.json
 # instead of symlinking the whole ~/.claude (sessions, cache, ...) into the repo

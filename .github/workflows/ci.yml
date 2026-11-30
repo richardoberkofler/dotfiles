@@ -26,7 +26,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y zsh stow tmux
 
       - name: shellcheck
-        run: shellcheck -S warning install.sh setup/*.sh
+        run: shellcheck -S warning install.sh setup/*.sh .github/ci/*.sh
 
       - name: Syntax checks
         run: |
@@ -36,4 +36,31 @@ jobs:
           jq empty claude/.claude/settings.json
 
       - name: stow dry run
-        run: stow -n -v -t "$HOME" atuin claude git lazygit starship tmux zshrc
+        run: stow -n -v -t "$HOME" atuin claude git lazygit starship tmux vscode zshrc
+
+  # Runs the real installer on a fresh Ubuntu, so setup changes get executed,
+  # not just syntax-checked. The image's `ubuntu` user has uid 1000, like the
+  # real machines, and gets passwordless sudo.
+  install-ubuntu:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare a fresh machine
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y sudo git ca-certificates curl
+          echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ubuntu
+
+      - uses: actions/checkout@v7
+
+      - name: Run install.sh
+        run: |
+          cp -r "$GITHUB_WORKSPACE" /home/ubuntu/dotfiles
+          chown -R ubuntu: /home/ubuntu/dotfiles
+          sudo -u ubuntu -H env CI=true bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+
+      - name: Check the result
+        run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-install.sh

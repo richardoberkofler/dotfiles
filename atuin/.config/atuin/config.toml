@@ -170,10 +170,12 @@ history_filter = [
     "--password",
     "--token",
     "--secret",
-    "-p ",
-    "-P ",
-    "-t ",
-    "-k ",
+    # Passwords passed as a short flag, only for tools that take them that way
+    # (a bare "-p " also hid `mkdir -p`, `git add -p`, `docker build -t`, ...)
+    "^(mysql|mariadb|mysqldump|mysqladmin) .*-p",
+    "^sshpass .*-p",
+    "^zip .*-P ",
+    "^7z .*-p",
     "export .*_PASSWORD=",
     "export .*_TOKEN=",
     "export .*_SECRET="
