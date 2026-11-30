@@ -95,7 +95,11 @@ export PATH
 eval "$(starship init zsh)"
 
 # --- Zoxide ---
-eval "$(zoxide init zsh --cmd cd)"
+# Skipped inside Claude Code: its shell snapshot keeps the `cd` function but drops
+# chpwd_functions, which triggers zoxide's "configuration issue" warning on every cd.
+if [[ -z $CLAUDECODE ]]; then
+  eval "$(zoxide init zsh --cmd cd)"
+fi
 
 # --- Atuin (better shell history) ---
 function _atuin_precmd() {
