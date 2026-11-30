@@ -76,16 +76,18 @@ bindkey "^[[B" down-line-or-beginning-search # Down
 alias cls='clear'
 alias ll='eza -l -g --icons --git'
 alias llt='eza -1 --icons --tree --git-ignore --group-directories-first'
-alias rg='ripgrep'
-alias ssh='ssh.exe'
-alias ssh-add='ssh-add.exe'
-alias op='op.exe'
-alias open='explorer.exe'
-alias winget='winget.exe'
 alias cda='zoxide add'
 alias cdq='zoxide query'
 alias cdr='zoxide remove'
-alias gitlab-runner='gitlab-runner.exe'
+# Windows-side tools, only reachable under WSL
+if [[ -n $WSL_DISTRO_NAME ]]; then
+  alias ssh='ssh.exe'
+  alias ssh-add='ssh-add.exe'
+  alias op='op.exe'
+  alias open='explorer.exe'
+  alias winget='winget.exe'
+  alias gitlab-runner='gitlab-runner.exe'
+fi
 path+=('/home/richard/.dotnet/tools')
 path+=('/usr/local/texlive/2025/bin/x86_64-linux')
 path+=("$HOME/.bun/bin")

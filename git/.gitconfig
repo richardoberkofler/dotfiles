@@ -17,26 +17,40 @@
 
 [core]
         editor = nano
-        sshCommand = ssh.exe
 
 [gpg]
-        format = ssh
+	format = ssh
 
 [init]
-        defaultBranch = master
-
+	defaultBranch = master
 [commit]
-        gpgsign = true
-
-[push]
-        default = simple
-
+	gpgsign = true
+[tag]
+	gpgsign = true
 [pull]
-        rebase = true
-
+	rebase = true
+[push]
+	default = simple
+	autoSetupRemote = true
+[fetch]
+	prune = true
+[rebase]
+	autoStash = true
+	updateRefs = true
+[rerere]
+	enabled = true
 [diff]
-        tool = vimdiff
-        color = auto
-
+	tool = vimdiff
+	color = auto
+	algorithm = histogram
+	colorMoved = default
 [merge]
-        tool = vimdiff
+	tool = vimdiff
+	conflictStyle = zdiff3
+[branch]
+	sort = -committerdate
+[help]
+	autocorrect = prompt
+
+
+

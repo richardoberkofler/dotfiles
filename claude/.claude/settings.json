@@ -1,14 +1,42 @@
 {
   "permissions": {
+    "allow": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(ls)",
+      "Bash(ls *)",
+      "Bash(which *)"
+    ],
+    "deny": [
+      "Bash(sudo *)",
+      "EnterPlanMode",
+      "ExitPlanMode",
+      "DesignSync",
+      "NotebookEdit",
+      "SendMessage",
+      "PushNotification",
+      "RemoteTrigger",
+      "ReportFindings",
+      "ScheduleWakeup",
+      "AskUserQuestion",
+      "CronCreate",
+      "CronDelete",
+      "CronList"
+    ],
+    "ask": [
+    ],
     "defaultMode": "acceptEdits",
     "disableBypassPermissionsMode": "disable",
     "blockWritesOutsideWorkingDirectories": true,
     "disableAutoMode": "disable"
   },
+  "model": "opus",
   "disableClaudeAiConnectors": true,
   "disableBundledSkills": true,
   "disableRemoteControl": true,
   "disableWorkflows": true,
+  "enableArtifact": false,
   "disableSkillShellExecution": true,
   "statusLine": {
     "type": "command",
@@ -18,6 +46,55 @@
   "enabledPlugins": {
     "mattpocock-skills@claude-plugins-official": true
   },
+  "sandbox": {
+    "enabled": true,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "excludedCommands": ["glab *", "gh *"],
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "*.github.com",
+        "*.githubusercontent.com",
+        "gitlab.tugraz.at",
+        "*.gitlab.tugraz.at",
+        "registry.npmjs.org",
+        "*.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "api.nuget.org",
+        "*.nuget.org"
+      ],
+      "allowAllUnixSockets": true
+    },
+    "filesystem": {
+      "denyWrite": ["~/.ssh", "/mnt"],
+      "denyRead": [
+        "~/.ssh",
+        "/mnt",
+        "~/.gnupg",
+        "~/.aws",
+        "~/.netrc",
+        "~/.claude/.credentials.json",
+        "/run/user/1000/bus",
+        "/run/user/1000/systemd",
+        "/run/user/1000/openssh_agent",
+        "/run/user/1000/gnupg",
+        "/run/user/1000/keyring",
+        "/run/user/1000/gcr"
+      ]
+    }
+  },
+  "effortLevel": "medium",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
+  "autoUpdatesChannel": "latest",
   "theme": "dark-ansi",
-  "enableArtifact": false
+  "remoteControlAtStartup": false,
+  "agentPushNotifEnabled": true,
+  "disableDeepLinkRegistration": "disable"
 }
