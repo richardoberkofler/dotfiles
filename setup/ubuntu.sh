@@ -17,15 +17,18 @@ sudo apt-get update
 sudo apt-get upgrade -y
 # bubblewrap + socat: required by the Claude Code sandbox
 sudo apt-get install -y git zsh tmux curl unzip build-essential fzf eza zoxide neovim htop \
-  ripgrep stow cloc wl-clipboard jq direnv bubblewrap socat
+  ripgrep stow cloc wl-clipboard jq direnv bubblewrap socat fontconfig \
+  git-delta bat fd-find tealdeer
 
 # Packaged since Ubuntu 25.04; older releases (e.g. WSL on 24.04) use the fallbacks below
-for pkg in lazygit atuin glab; do
+for pkg in atuin glab; do
   if apt-cache show "$pkg" >/dev/null 2>&1; then
     sudo apt-get install -y "$pkg"
   fi
 done
 
+# lazygit from the release binary: apt's version (0.57) predates the
+# `diffRenderers` key used in lazygit/.config/lazygit/config.yml
 if ! command -v lazygit &>/dev/null; then
   case "$(uname -m)" in
     aarch64 | arm64) lazygit_arch=arm64 ;;

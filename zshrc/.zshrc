@@ -3,8 +3,13 @@
 eval "$(dircolors -b)"
 
 # --- Editor ---
-# --wait: block until the file is closed, so callers (crontab -e, git rebase -i, ...) see the edits
-export EDITOR='code --wait'
+# --wait: block until the file is closed, so callers (crontab -e, git rebase -i, ...) see the edits.
+# Over SSH there's no VS Code window to open, so use a terminal editor.
+if [[ -n $SSH_CONNECTION ]]; then
+  export EDITOR=nano
+else
+  export EDITOR='code --wait'
+fi
 
 # --- History Settings ---
 HISTFILE=~/.zsh_history
@@ -80,6 +85,13 @@ alias llt='eza -1 --icons --tree --git-ignore --group-directories-first'
 alias cda='zoxide add'
 alias cdq='zoxide query'
 alias cdr='zoxide remove'
+# Debian/Ubuntu ship bat and fd as batcat and fdfind
+(( $+commands[batcat] )) && alias bat='batcat'
+(( $+commands[fdfind] )) && alias fd='fdfind'
+# fzf runs its default command outside zsh, so it needs the real binary name
+fd_bin=${commands[fd]:-${commands[fdfind]}}
+[[ -n $fd_bin ]] && export FZF_DEFAULT_COMMAND="$fd_bin --type f --hidden --exclude .git"
+unset fd_bin
 # Windows-side tools, only reachable under WSL
 if [[ -n $WSL_DISTRO_NAME ]]; then
   alias ssh='ssh.exe'

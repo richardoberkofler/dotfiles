@@ -70,4 +70,11 @@ done
 
 stow -R "${STOW_PACKAGES[@]}"
 
+# The Claude Code sandbox hides session sockets by fixed path (settings.json
+# can't expand variables); with another uid those rules would protect nothing.
+if [ "$(id -u)" != "1000" ]; then
+  echo "WARNING: uid is $(id -u), but claude/.claude/settings.json hides sockets under /run/user/1000." >&2
+  echo "         Change those sandbox.filesystem.denyRead paths to /run/user/$(id -u)." >&2
+fi
+
 echo '[*] Done. Restart your terminal or run: exec zsh'

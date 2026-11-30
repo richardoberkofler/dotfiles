@@ -19,6 +19,11 @@ if ! command -v bun >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin/bun" ]; then
     curl -fsSL https://bun.sh/install | SHELL=/bin/sh bash
 fi
 
+# tealdeer (tldr) needs its page cache downloaded once
+if command -v tldr >/dev/null 2>&1; then
+    tldr --update
+fi
+
 # tmux plugin manager; tmux.conf runs it from here. Install the plugins with prefix + I.
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
     git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
@@ -26,7 +31,8 @@ fi
 
 echo "[*] Setting ZSH as default shell..."
 
-CURRENT_SHELL=$(getent passwd "$USER" | cut -d: -f7)
+# $USER isn't always set (containers, CI); id -un always works
+CURRENT_SHELL=$(getent passwd "$(id -un)" | cut -d: -f7)
 ZSH_PATH=$(command -v zsh)
 
 if [ "$(basename "$CURRENT_SHELL")" = "zsh" ]; then

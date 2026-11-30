@@ -17,6 +17,13 @@
 
 [core]
         editor = nano
+	pager = delta
+	untrackedCache = true
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	dark = true
 
 [gpg]
 	format = ssh
@@ -25,6 +32,7 @@
 	defaultBranch = master
 [commit]
 	gpgsign = true
+	verbose = true
 [tag]
 	gpgsign = true
 [pull]
@@ -32,6 +40,7 @@
 [push]
 	default = simple
 	autoSetupRemote = true
+	followTags = true
 [fetch]
 	prune = true
 [rebase]
