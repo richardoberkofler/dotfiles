@@ -15,7 +15,7 @@ fi
 
 # bubblewrap + socat: required by the Claude Code sandbox
 sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide neovim htop \
-  ripgrep atuin jq playerctl cloc direnv glab bubblewrap socat \
+  ripgrep atuin jq playerctl cloc direnv glab github-cli bubblewrap socat \
   git-delta bat fd tealdeer \
   python-pip python-setuptools python-wheel python-build
 
