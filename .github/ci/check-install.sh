@@ -6,6 +6,8 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 # The git config rewrites GitHub URLs to SSH; CI has no key, so use plain HTTPS
 export GIT_CONFIG_GLOBAL=/dev/null TERM=xterm-256color
+# This script runs in bash, so add the user bin dirs that zshrc/.zshrc puts on PATH
+export PATH="$HOME/.local/bin:$HOME/.atuin/bin:$PATH:$HOME/.bun/bin"
 
 echo "[*] Default shell is zsh"
 [[ $(getent passwd "$(id -un)" | cut -d: -f7) == */zsh ]] || fail "default shell is not zsh"
