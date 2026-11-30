@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # gitleaks scans the whole history
+
+      # The repo is public: fail before a token or key gets published.
+      # Known false positives are listed in .gitleaksignore.
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y zsh stow tmux
+
+      - name: shellcheck
+        run: shellcheck -S warning install.sh setup/*.sh
+
+      - name: Syntax checks
+        run: |
+          for f in install.sh setup/*.sh; do bash -n "$f"; done
+          zsh -n zshrc/.zshrc
+          tmux -L ci -f /dev/null start-server \; source-file -n tmux/.config/tmux/tmux.conf \; kill-server
+          jq empty claude/.claude/settings.json
+
+      - name: stow dry run
+        run: stow -n -v -t "$HOME" atuin claude git lazygit nix starship tmux zshrc
