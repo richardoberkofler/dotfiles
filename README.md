@@ -71,7 +71,7 @@ Everything that runs on every shell start is pinned, so updates are deliberate:
 A few consequences worth knowing:
 
 - Claude can't edit its own settings file. Change it yourself, e.g. by copying a proposal over it.
-- git commands aimed at paths outside the working directory still run sandboxed. Creating or removing a worktree in a sibling folder (`git worktree add ../…`) has to happen in a normal terminal.
+- Claude works in its built-in worktrees under `.claude/worktrees/`: in a subagent started with worktree isolation, or in a session you start with `claude -w <name>`. The settings deny `git worktree add`, `move` and `remove`, so worktrees in other places are made in a normal terminal.
 - The sandbox hides sockets under `/run/user/1000`. If your uid isn't 1000, `install.sh` warns; adjust those paths in the settings.
 
 ## Testing
