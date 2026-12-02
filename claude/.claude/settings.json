@@ -68,8 +68,6 @@
       "Bash(git stash push*)",
       "Bash(git stash pop*)",
       "Bash(git stash apply*)",
-      "Bash(git worktree add*)",
-      "Bash(git worktree remove*)",
       "Bash(git worktree prune*)"
     ],
     "deny": [
@@ -85,6 +83,9 @@
       "Bash(git * --ext-diff*)",
       "Bash(git * --no-index*)",
       "Bash(git * --contents*)",
+      "Bash(git worktree add*)",
+      "Bash(git worktree move*)",
+      "Bash(git worktree remove*)",
       "Read(~/.ssh/**)",
       "Edit(~/.ssh/**)",
       "Read(~/.gnupg/**)",
@@ -138,8 +139,6 @@
       "Bash(git branch *-D*)",
       "Bash(git branch *-f*)",
       "Bash(git tag *-d*)",
-      "Bash(git worktree *--force*)",
-      "Bash(git worktree * -f*)",
       "Bash(git switch -f*)",
       "Bash(git switch * -f*)",
       "Bash(git switch *--force*)",
@@ -188,9 +187,7 @@
       "allowAllUnixSockets": true
     },
     "filesystem": {
-      "denyWrite": [
-        "/mnt"
-      ],
+      "denyWrite": ["/mnt"],
       "denyRead": [
         "/mnt",
         "/run/user/1000/bus",
@@ -201,11 +198,7 @@
         "/run/user/1000/gcr"
       ]
     },
-    "excludedCommands": [
-      "glab *",
-      "gh *",
-      "git *"
-    ]
+    "excludedCommands": ["glab *", "gh *", "git *"]
   },
   "effortLevel": "medium",
   "modelSettings": {
