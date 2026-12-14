@@ -1,4 +1,5 @@
 {
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "cleanupPeriodDays": 10,
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
@@ -6,25 +7,25 @@
   },
   "permissions": {
     "allow": [
-      "Bash(git fetch*)",
-      "Bash(git ls-remote*)",
-      "Bash(git add*)",
-      "Bash(git mv*)",
-      "Bash(git rm --cached*)",
-      "Bash(git switch*)",
-      "Bash(git stash*)",
-      "Bash(git worktree prune*)",
-      "Bash(glab issue list*)",
-      "Bash(glab issue view*)",
-      "Bash(glab mr list*)",
-      "Bash(glab mr view*)",
-      "Bash(glab mr diff*)",
-      "Bash(glab ci list*)",
-      "Bash(glab ci status*)",
-      "Bash(glab repo view*)",
-      "Bash(glab label list*)",
-      "Bash(glab release list*)",
-      "Bash(glab release view*)",
+      "Bash(git fetch *)",
+      "Bash(git ls-remote *)",
+      "Bash(git add *)",
+      "Bash(git mv *)",
+      "Bash(git rm --cached *)",
+      "Bash(git switch *)",
+      "Bash(git stash *)",
+      "Bash(git worktree prune *)",
+      "Bash(glab issue list *)",
+      "Bash(glab issue view *)",
+      "Bash(glab mr list *)",
+      "Bash(glab mr view *)",
+      "Bash(glab mr diff *)",
+      "Bash(glab ci list *)",
+      "Bash(glab ci status *)",
+      "Bash(glab repo view *)",
+      "Bash(glab label list *)",
+      "Bash(glab release list *)",
+      "Bash(glab release view *)",
       "Bash(glab auth status)"
     ],
     "deny": [
@@ -74,7 +75,6 @@
       "Bash(git push*)",
       "Bash(git rebase*)",
       "Bash(git pull*)",
-      "Bash(git merge)",
       "Bash(git merge *)",
       "Bash(git reset*)",
       "Bash(git update-ref*)",
@@ -86,14 +86,10 @@
       "Bash(git filter-repo*)",
       "Bash(git clean*)",
       "Bash(git restore*)",
-      "Bash(git checkout .)",
-      "Bash(git checkout *--*)",
-      "Bash(git checkout -f*)",
-      "Bash(git checkout * -f*)",
-      "Bash(git checkout -B*)",
-      "Bash(git checkout * -B*)",
+      "Bash(git checkout*)",
       "Bash(git stash drop*)",
       "Bash(git stash clear*)",
+      "Bash(git stash pop*)",
       "Bash(git branch -d*)",
       "Bash(git branch * -d*)",
       "Bash(git branch -D*)",
@@ -123,10 +119,17 @@
     "defaultMode": "acceptEdits",
     "disableBypassPermissionsMode": "disable",
     "blockReadsOutsideWorkingDirectories": true,
-    "blockWritesOutsideWorkingDirectories": true,
-    "disableAutoMode": "disable"
+    "blockWritesOutsideWorkingDirectories": true
   },
+  "disableAutoMode": "disable",
   "model": "sonnet",
+  "advisorModel": "opus",
+  "effortLevel": "medium",
+  "modelSettings": {
+    "claude-opus-5-5": {
+      "effortLevel": "high"
+    }
+  },
   "disableClaudeAiConnectors": true,
   "disableBundledSkills": true,
   "disableRemoteControl": true,
@@ -146,6 +149,14 @@
     "failIfUnavailable": true,
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": false,
+    "excludedCommands": [
+      "git push *",
+      "git fetch *",
+      "git pull *",
+      "git ls-remote *",
+      "gh *",
+      "glab *"
+    ],
     "network": {
       "allowedDomains": [
         "registry.npmjs.org",
@@ -158,9 +169,8 @@
       "allowAllUnixSockets": true
     },
     "filesystem": {
-      "denyWrite": [
-        "/mnt"
-      ],
+      "allowWrite": ["~/.cache/uv"],
+      "denyWrite": ["/mnt"],
       "denyRead": [
         "/mnt",
         "/run/user/1000",
@@ -170,22 +180,9 @@
         "/run/dbus/system_bus_socket",
         "/run/ssh-unix-local"
       ]
-    },
-    "excludedCommands": [
-      "glab *",
-      "gh *",
-      "git *",
-      "uv *"
-    ]
-  },
-  "feedbackDrafts": "off",
-  "effortLevel": "medium",
-  "modelSettings": {
-    "claude-opus-5-5": {
-      "effortLevel": "high"
     }
   },
-  "advisorModel": "opus",
+  "feedbackDrafts": "off",
   "autoUpdatesChannel": "stable",
   "theme": "dark-ansi",
   "disableDeepLinkRegistration": "disable"
