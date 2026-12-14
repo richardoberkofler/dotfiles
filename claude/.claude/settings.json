@@ -1,4 +1,9 @@
 {
+  "cleanupPeriodDays": 10,
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku",
+    "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"
+  },
   "permissions": {
     "allow": [
       "Bash(git fetch*)",
@@ -79,7 +84,6 @@
       "Bash(git am*)",
       "Bash(git filter-branch*)",
       "Bash(git filter-repo*)",
-      "Bash(git fetch *:*)",
       "Bash(git clean*)",
       "Bash(git restore*)",
       "Bash(git checkout .)",
@@ -122,7 +126,7 @@
     "blockWritesOutsideWorkingDirectories": true,
     "disableAutoMode": "disable"
   },
-  "model": "opus",
+  "model": "sonnet",
   "disableClaudeAiConnectors": true,
   "disableBundledSkills": true,
   "disableRemoteControl": true,
@@ -154,7 +158,9 @@
       "allowAllUnixSockets": true
     },
     "filesystem": {
-      "denyWrite": ["/mnt"],
+      "denyWrite": [
+        "/mnt"
+      ],
       "denyRead": [
         "/mnt",
         "/run/user/1000",
@@ -165,17 +171,22 @@
         "/run/ssh-unix-local"
       ]
     },
-    "excludedCommands": ["glab *", "gh *", "git *"]
+    "excludedCommands": [
+      "glab *",
+      "gh *",
+      "git *",
+      "uv *"
+    ]
   },
+  "feedbackDrafts": "off",
   "effortLevel": "medium",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high"
     }
   },
+  "advisorModel": "opus",
   "autoUpdatesChannel": "stable",
   "theme": "dark-ansi",
-  "disableDeepLinkRegistration": "disable",
-  "feedbackDrafts": "off",
-  "cleanupPeriodDays": 10
+  "disableDeepLinkRegistration": "disable"
 }
