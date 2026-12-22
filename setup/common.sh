@@ -3,7 +3,7 @@
 echo "[*] Installing common CLI tools..."
 
 # Installers below must not edit ~/.zshrc (a symlink into this repo): PATH is
-# set in zshrc/.zshrc instead.
+# set in home/dot_zshrc instead.
 if ! command -v uv >/dev/null 2>&1; then
     curl -LsSf https://astral.sh/uv/install.sh | env UV_NO_MODIFY_PATH=1 sh
 fi
@@ -14,7 +14,7 @@ if ! command -v claude >/dev/null 2>&1 && [ ! -x "$HOME/.local/bin/claude" ]; th
 fi
 
 # Bun (used for the ccusage Claude Code status line). SHELL=/bin/sh stops the
-# installer from appending to ~/.zshrc; PATH is set in zshrc/.zshrc instead.
+# installer from appending to ~/.zshrc; PATH is set in home/dot_zshrc instead.
 if ! command -v bun >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin/bun" ]; then
     curl -fsSL https://bun.sh/install | SHELL=/bin/sh bash
 fi
@@ -31,7 +31,7 @@ if command -v tldr >/dev/null 2>&1; then
 fi
 
 # tmux plugin manager; tmux.conf runs it from here. Install the plugins with prefix + I.
-# Pinned to a commit, like the zsh plugins in zshrc/.zshrc
+# Pinned to a commit, like the zsh plugins in home/dot_zshrc
 if [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
     git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
     git -C "$HOME/.tmux/plugins/tpm" checkout -q e261deb1b47614eed3400089ce7197dc68acc4eb

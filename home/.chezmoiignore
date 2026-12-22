@@ -1,0 +1,13 @@
+{{- if eq .chezmoi.os "windows" }}
+.zshrc
+.config/tmux
+# lazygit and VS Code read these from AppData on Windows; see AppData/ in this folder
+.config/lazygit
+.config/Code
+# The Claude Code settings require the sandbox, which native Windows doesn't have:
+# Claude Code would exit at startup. Not managed on Windows until there's a variant.
+.claude
+{{- else }}
+AppData
+.config/powershell
+{{- end }}

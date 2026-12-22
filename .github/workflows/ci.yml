@@ -23,7 +23,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y zsh stow tmux
+        run: sudo apt-get update && sudo apt-get install -y zsh tmux
 
       - name: shellcheck
         run: shellcheck -S warning install.sh setup/*.sh .github/ci/*.sh
@@ -31,12 +31,9 @@ jobs:
       - name: Syntax checks
         run: |
           for f in install.sh setup/*.sh; do bash -n "$f"; done
-          zsh -n zshrc/.zshrc
-          tmux -L ci -f /dev/null start-server \; source-file -n tmux/.config/tmux/tmux.conf \; kill-server
-          jq empty claude/.claude/settings.json
-
-      - name: stow dry run
-        run: stow -n -v -t "$HOME" atuin claude git lazygit starship tmux vscode zshrc
+          zsh -n home/dot_zshrc
+          tmux -L ci -f /dev/null start-server \; source-file -n home/dot_config/tmux/tmux.conf \; kill-server
+          jq empty home/dot_claude/settings.json
 
   # Runs the real installer on a fresh Ubuntu, so setup changes get executed,
   # not just syntax-checked. The image's `ubuntu` user has uid 1000, like the
@@ -60,7 +57,45 @@ jobs:
         run: |
           cp -r "$GITHUB_WORKSPACE" /home/ubuntu/dotfiles
           chown -R ubuntu: /home/ubuntu/dotfiles
+          # A machine from the stow days: a linked folder an app wrote into, and a file in the way
+          sudo -u ubuntu -H bash -c '
+            mkdir -p ~/.config ~/dotfiles/lazygit/.config/lazygit
+            echo "x: 1" > ~/dotfiles/lazygit/.config/lazygit/state.yml
+            ln -s ../dotfiles/lazygit/.config/lazygit ~/.config/lazygit
+            echo "# planted by CI" > ~/.config/starship.toml'
           sudo -u ubuntu -H env CI=true bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
 
       - name: Check the result
         run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-install.sh
+
+  # Applies the configs on native Windows. The WinGet packages aren't installed here
+  # (slow, and they need the store sources); only chezmoi is, at the version install.sh pins.
+  install-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install chezmoi
+        run: |
+          $v = [regex]::Match((Get-Content -Raw setup/ubuntu.sh), 'chezmoi_version=(\S+)').Groups[1].Value
+          $url = "https://github.com/twpayne/chezmoi/releases/download/v$v"
+          Invoke-WebRequest "$url/chezmoi_${v}_windows_amd64.zip" -OutFile chezmoi.zip
+          Invoke-WebRequest "$url/chezmoi_${v}_checksums.txt" -OutFile checksums.txt
+          $hash = (Get-FileHash chezmoi.zip).Hash.ToLower()
+          if (-not (Select-String -Path checksums.txt -SimpleMatch "$hash  chezmoi_${v}_windows_amd64.zip")) { throw 'checksum mismatch' }
+          Expand-Archive chezmoi.zip -DestinationPath "$env:RUNNER_TEMP/chezmoi"
+          Remove-Item chezmoi.zip, checksums.txt
+          "$env:RUNNER_TEMP/chezmoi" >> $env:GITHUB_PATH
+
+      - name: Run install.ps1 twice
+        run: |
+          New-Item -ItemType Directory -Force "$HOME/.config" | Out-Null
+          Set-Content "$HOME/.config/starship.toml" '# planted by CI'
+          ./install.ps1 -SkipPackages
+          ./install.ps1 -SkipPackages
+
+      - name: Check the result
+        run: ./.github/ci/check-install.ps1

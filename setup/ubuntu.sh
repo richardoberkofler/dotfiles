@@ -23,7 +23,7 @@ fi
 
 # bubblewrap + socat: required by the Claude Code sandbox
 apt_install git zsh tmux curl unzip build-essential fzf eza zoxide htop \
-  ripgrep stow cloc wl-clipboard jq direnv bubblewrap socat fontconfig \
+  ripgrep cloc wl-clipboard jq direnv bubblewrap socat fontconfig \
   git-delta bat fd-find tealdeer
 
 # Packaged since Ubuntu 25.04; older releases (e.g. WSL on 24.04) use the fallbacks below
@@ -34,7 +34,7 @@ for pkg in atuin glab; do
 done
 
 # lazygit from the release binary: apt's version (0.57) predates the
-# `diffRenderers` key used in lazygit/.config/lazygit/config.yml
+# `diffRenderers` key used in home/dot_config/lazygit/config.yml
 if ! command -v lazygit &>/dev/null; then
   case "$(uname -m)" in
     aarch64 | arm64) lazygit_arch=arm64 ;;
@@ -51,8 +51,24 @@ if ! command -v lazygit &>/dev/null; then
   rm -rf "$lazygit_tmp"
 fi
 
+# chezmoi (links the configs) isn't in apt. Pinned; to update, change version and checksums.
+chezmoi_version=2.74.2
+if ! command -v chezmoi &>/dev/null && [ ! -x "$HOME/.local/bin/chezmoi" ]; then
+  case "$(uname -m)" in
+    aarch64 | arm64) chezmoi_arch=arm64 chezmoi_sha256=bb1521dd02aff3967d61937213110e79ddd6e181e0856cf51e80dba01fda245f ;;
+    *) chezmoi_arch=amd64 chezmoi_sha256=5f2024119a1860f18f2243b892dd43a79f0fefe2ebef9786ee143f4d5fd69ccb ;;
+  esac
+  chezmoi_tmp=$(mktemp -d)
+  curl -fsSLo "$chezmoi_tmp/chezmoi.tar.gz" \
+    "https://github.com/twpayne/chezmoi/releases/download/v${chezmoi_version}/chezmoi_${chezmoi_version}_linux_${chezmoi_arch}.tar.gz"
+  echo "$chezmoi_sha256  $chezmoi_tmp/chezmoi.tar.gz" | sha256sum -c -
+  tar xf "$chezmoi_tmp/chezmoi.tar.gz" -C "$chezmoi_tmp" chezmoi
+  install -D -t "$HOME/.local/bin" "$chezmoi_tmp/chezmoi"
+  rm -rf "$chezmoi_tmp"
+fi
+
 if ! command -v atuin &>/dev/null; then
-  # Installs to ~/.atuin/bin; PATH is set in zshrc/.zshrc, not by the installer
+  # Installs to ~/.atuin/bin; PATH is set in home/dot_zshrc, not by the installer
   curl --proto '=https' --tlsv1.2 -LsSf https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh |
     ATUIN_NO_MODIFY_PATH=1 sh
 fi
@@ -74,8 +90,8 @@ if ! command -v glab &>/dev/null; then
 fi
 
 # starship from its installer: apt's version (1.22) doesn't know all modules
-# configured in starship/.config/starship.toml (e.g. [cpp])
-# Into ~/.local/bin (on PATH via zshrc/.zshrc), so the installer needs no sudo of its own
+# configured in home/dot_config/starship.toml (e.g. [cpp])
+# Into ~/.local/bin (on PATH via home/dot_zshrc), so the installer needs no sudo of its own
 if ! command -v starship &>/dev/null && [ ! -x "$HOME/.local/bin/starship" ]; then
   mkdir -p "$HOME/.local/bin"
   curl -sS https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"

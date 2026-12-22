@@ -30,6 +30,8 @@ elif [ -z "${CI:-}" ]; then
   elif [ "$NO_PULL" = false ]; then
     echo "Updating dotfiles..."
     git -C "$DOTFILES_DIR" pull
+    # The pull may have changed this script: continue with the new version
+    exec "$DOTFILES_DIR/install.sh" --no-pull
   fi
 else
   echo "[*] CI detected, skipping clone/pull."
@@ -49,32 +51,53 @@ fi
 
 source setup/common.sh
 
-echo "[*] Stowing dotfiles ..."
+export PATH="$HOME/.local/bin:$PATH"
+repo=$(pwd -P)
 
-# windows_terminal/ isn't stowed: its settings live on the Windows side
-STOW_PACKAGES=(atuin claude git lazygit starship tmux vscode zshrc)
-
-# Make sure ~/.claude is a real directory so stow links only settings.json
-# instead of symlinking the whole ~/.claude (sessions, cache, ...) into the repo
-mkdir -p "$HOME/.claude"
-
-# Installers (atuin, uv, ...) may create regular files that block stow; back them up
-for pkg in "${STOW_PACKAGES[@]}"; do
-  while IFS= read -r -d '' f; do
-    target="$HOME/${f#"$pkg"/}"
-    if [ -e "$target" ] && [ ! -L "$target" ] && [ ! -d "$target" ]; then
-      echo "Backing up $target -> $target.bak"
-      mv "$target" "$target.bak"
-    fi
-  done < <(find "$pkg" -type f -print0)
+# Machines set up before the move to chezmoi have GNU Stow links into the old package folders.
+# Remove them. Where stow linked a whole folder, apps wrote their own files into the repo:
+# move those to the real folder in $HOME.
+old_packages='atuin|claude|git|lazygit|starship|tmux|vscode|zshrc'
+while IFS= read -r -d '' link; do
+  target=$(readlink -m "$link")
+  [[ $target =~ ^"$repo"/($old_packages)/ ]] || continue
+  echo "Removing old stow link $link"
+  rm "$link"
+  if [ -d "$target" ]; then
+    mkdir -p "$link"
+    # An old checkout's own configs are gone by now; everything left here is untracked
+    find "$target" -mindepth 1 -maxdepth 1 -exec mv -n -t "$link" {} +
+    find "$target" -maxdepth 0 -empty -delete
+  fi
+done < <(
+  find "$HOME" -maxdepth 1 -type l -print0
+  for d in "$HOME/.config" "$HOME/.claude"; do
+    if [ -e "$d" ] || [ -L "$d" ]; then find "$d" -maxdepth 4 -type l -print0; fi
+  done
+)
+# What's left of the old package folders is empty directories
+for d in atuin claude git lazygit starship tmux vscode zshrc; do
+  if [ -d "$repo/$d" ]; then find "$repo/$d" -type d -empty -delete; fi
 done
 
-stow -R "${STOW_PACKAGES[@]}"
+echo "[*] Linking configs with chezmoi ..."
+chezmoi init --source "$repo"
+
+# Installers (atuin, uv, ...) may create regular files where a link belongs; back them up
+while IFS= read -r target; do
+  if [ -f "$target" ] && [ ! -L "$target" ]; then
+    echo "Backing up $target -> $target.bak"
+    mv "$target" "$target.bak"
+  fi
+done < <(chezmoi managed --include=files,symlinks --path-style=absolute)
+
+# --force: don't ask about links that changed; regular files were backed up above
+chezmoi apply --force
 
 # The Claude Code sandbox hides session sockets by fixed path (settings.json
 # can't expand variables); with another uid those rules would protect nothing.
 if [ "$(id -u)" != "1000" ]; then
-  echo "WARNING: uid is $(id -u), but claude/.claude/settings.json hides sockets under /run/user/1000." >&2
+  echo "WARNING: uid is $(id -u), but home/dot_claude/settings.json hides sockets under /run/user/1000." >&2
   echo "         Change those sandbox.filesystem.denyRead paths to /run/user/$(id -u)." >&2
 fi
 
