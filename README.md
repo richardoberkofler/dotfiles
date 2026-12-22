@@ -51,6 +51,28 @@ Not linked: `windows_terminal/` lives on the Windows side, so copy it there by h
   `echo 'source .venv/bin/activate' > .envrc && direnv allow`
 - **On Ubuntu**, `bat` and `fd` are aliases for Debian's `batcat` and `fdfind`.
 
+## Machine-local git config
+
+This repo is public, so it holds no work hosts, work email addresses or private IPs. Settings that belong to one machine go in `~/.config/git/local`, which git reads last if it exists and this repo ignores. For example:
+
+```ini
+[user]
+	email = you@work.example
+[url "git@gitlab.work.example:"]
+	insteadOf = https://gitlab.work.example/
+```
+
+These values override everything in the tracked config, including the GitHub identity, so a work email set here also applies in GitHub repos. To keep the public identity there, add this below it:
+
+```ini
+[includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
+	path = github
+[includeIf "hasconfig:remote.*.url:ssh://git@github.com/**"]
+	path = github
+[includeIf "hasconfig:remote.*.url:https://github.com/**"]
+	path = github
+```
+
 ## Updating plugins
 
 Everything that runs on every shell start is pinned, so updates are deliberate:

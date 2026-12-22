@@ -65,8 +65,6 @@
 	insteadOf = https://github.com/
 [url "git@gist.github.com:"]
 	insteadOf = https://gist.github.com/
-[url "git@gitlab.tugraz.at:"]
-	insteadOf = https://gitlab.tugraz.at/
 
 # GitHub override (must stay below [user]); relative to this file: ~/.config/git/github
 [includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
@@ -76,4 +74,7 @@
 [includeIf "hasconfig:remote.*.url:https://github.com/**"]
 	path = github
 
-
+# Machine-local settings (work identity, work hosts), untracked; skipped when missing.
+# Must stay last: it overrides everything above, the GitHub includeIf blocks too.
+[include]
+	path = local
