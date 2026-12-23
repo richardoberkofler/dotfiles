@@ -2,7 +2,7 @@
 # Which parts of the dotfiles this machine gets, and its git identity.
 # Sourced by install.sh. The answers stay on the machine, outside the repo.
 
-PARTS=(zshrc git tmux starship atuin lazygit vscode claude)
+PARTS=(zshrc git tmux starship atuin lazygit vscode claude dotnet)
 SELECTION_FILE="$HOME/.config/dotfiles/parts"
 declare -A SELECTED=()
 
@@ -14,6 +14,7 @@ part_label() {
     atuin) echo "atuin shell history" ;;
     vscode) echo "VS Code settings for Linux" ;;
     claude) echo "Claude Code, with its sandbox and status line" ;;
+    dotnet) echo ".NET SDK, for C#" ;;
     *) echo "$1" ;;
   esac
 }

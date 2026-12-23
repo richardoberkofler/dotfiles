@@ -20,15 +20,14 @@ parts_packages=()
 if has_part zshrc; then parts_packages+=(zsh fzf eza zoxide direnv); fi
 if has_part git; then parts_packages+=(git-delta); fi
 if has_part tmux; then parts_packages+=(tmux fzf); fi
-if has_part starship; then parts_packages+=(starship); fi
-if has_part atuin; then parts_packages+=(atuin); fi
-if has_part lazygit; then parts_packages+=(lazygit git-delta); fi
+if has_part lazygit; then parts_packages+=(git-delta); fi
+if has_part dotnet; then parts_packages+=(icu); fi
 # Required by the Claude Code sandbox
 if has_part claude; then parts_packages+=(bubblewrap socat); fi
 
 # -Syu (full upgrade) is deliberate: Arch doesn't support installing on a partially upgraded system.
 sudo pacman -Syu --noconfirm --needed git curl unzip base-devel htop stow \
-  ripgrep jq playerctl cloc glab github-cli bat fd tealdeer \
+  ripgrep jq playerctl cloc github-cli bat fd tealdeer \
   python-pip python-setuptools python-wheel python-build \
   "${parts_packages[@]}"
 
