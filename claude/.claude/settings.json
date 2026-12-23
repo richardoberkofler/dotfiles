@@ -136,6 +136,7 @@
   "disableWorkflows": true,
   "enableArtifact": false,
   "disableSkillShellExecution": true,
+  "preferredNotifChannel": "terminal_bell",
   "statusLine": {
     "type": "command",
     "command": "~/.bun/bin/bun ~/.bun/bin/ccusage statusline",

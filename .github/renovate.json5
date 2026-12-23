@@ -15,7 +15,7 @@
       customType: "regex",
       description: "mise tools, with a comment above each that says where its releases are",
       managerFilePatterns: ["**/.config/mise/**/*.toml"],
-      matchStrings: ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[\\w-]+ = \"(?<currentValue>[^\"]+)\""],
+      matchStrings: ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n\\S+ = \"(?<currentValue>[^\"]+)\""],
       extractVersionTemplate: "^v?(?<version>.+)$",
     },
     {
