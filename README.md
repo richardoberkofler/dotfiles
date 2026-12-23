@@ -31,9 +31,9 @@ Rerunning `~/dotfiles/install.sh` is safe: it pulls, installs whatever is missin
 
 ### Choosing parts
 
-On the first run the installer asks about each part: `zshrc`, `git`, `tmux`, `starship`, `atuin`, `lazygit`, `vscode` and `claude`. Leaving one out skips its config and its tools. Without `claude`, for example, there is no Claude Code, Bun, ccusage or sandbox packages. A few general tools (ripgrep, bat, gh, uv, …) are always installed.
+On the first run the installer asks about each part: `zshrc`, `git`, `tmux`, `starship`, `atuin`, `lazygit`, `vscode`, `claude` and `dotnet`. Leaving one out skips its config and its tools. Without `claude`, for example, there is no Claude Code, Bun, ccusage or sandbox packages. A few general tools (ripgrep, bat, gh, glab, uv, …) are always installed.
 
-The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything is installed.
+The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. Tools that mise installed drop off `PATH` in new shells. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything is installed.
 
 With the `git` part, it also asks whether this is a work or personal machine and writes the [machine-local git config](#machine-local-git-config).
 
@@ -47,6 +47,8 @@ Each top-level folder is a stow package whose contents mirror `$HOME`:
 | `git` | git config (delta as pager, SSH signing), global ignore, GitHub identity (`~/.config/git/github`) |
 | `tmux` | tmux and its plugins |
 | `atuin`, `lazygit`, `starship` | those tools |
+| `mise` | versions of the tools every machine gets (always linked) |
+| `dotnet` | version of the .NET SDK |
 | `vscode` | VS Code user settings (Linux; under WSL, VS Code reads its settings on Windows) |
 | `claude` | Claude Code settings and the global `CLAUDE.md` |
 
@@ -97,6 +99,14 @@ A work machine uses the work profile, except in repos with a GitHub remote:
 
 A new repo without a remote counts as work, so add the GitHub remote before the first commit.
 
+## Pinned tools
+
+[mise](https://mise.jdx.dev) installs atuin, glab, lazygit, starship and the .NET SDK, at the same versions on Arch and Ubuntu. Each part lists its own tool in `<part>/.config/mise/conf.d/`, so a machine only gets the tools of its parts. To update one, change its version there and rerun `install.sh`.
+
+On a machine set up before mise, the older copies stay installed, but the shell uses mise's.
+
+For C#, the SDK builds .NET 10 projects. If a project's `global.json` asks for another one, run `mise install dotnet@<version>`; SDKs install side by side.
+
 ## Updating plugins
 
 Everything that runs on every shell start is pinned, so updates are deliberate:
@@ -106,9 +116,10 @@ Everything that runs on every shell start is pinned, so updates are deliberate:
 | zinit and zsh plugins | `ver'<commit>'` in `zshrc/.zshrc` | change the hash, then `zinit update <plugin>` |
 | tmux plugins | `#<tag>` in `tmux/.config/tmux/tmux.conf` | change the tag, then prefix + `U` |
 | TPM | commit in `setup/common.sh` | change the hash, then check it out in `~/.tmux/plugins/tpm` |
+| mise | `MISE_PIN` in `setup/mise.sh` | change it, then rerun `install.sh` |
 | ccusage | version in `setup/common.sh` | change it, then `bun add -g ccusage@<version>` |
 
-`tmux-fzf-url` has no release tags, so it follows its default branch. lazygit and starship come from their official releases rather than apt, because the configs use options apt's older versions don't know.
+`tmux-fzf-url` has no release tags, so it follows its default branch.
 
 ## Claude Code
 
@@ -125,5 +136,5 @@ A few consequences worth knowing:
 Every push runs [CI](.github/workflows/ci.yml):
 
 - **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks, tests of the [parts selection and git identity](.github/ci/test-select.sh), and a stow dry run.
-- **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin pins, starship config, and that no installer edited the repo. Then it reruns the installer with only some parts and checks that the rest is unlinked.
+- **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin and tool versions, a C# build, starship config, and that no installer edited the repo. Then it reruns the installer with only some parts and checks that the rest is unlinked.
 - **install-ubuntu-parts**: installs only some parts on a fresh Ubuntu and checks that the other tools stay out.

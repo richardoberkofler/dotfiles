@@ -31,15 +31,15 @@ profile() {
 expect() { [[ $2 == "$3" ]] || fail "$1: expected '$3', got '$2'"; }
 
 echo "[*] Parts"
-all="zshrc git tmux starship atuin lazygit vscode claude "
+all="zshrc git tmux starship atuin lazygit vscode claude dotnet "
 new_machine
 expect "no terminal" "$(select_parts false false </dev/null)" "$all"
 [ ! -e "$HOME/.config/dotfiles/parts" ] || fail "defaults were saved without asking"
-expect "no to claude" "$(printf '\n\n\n\n\n\n\nn\n' | select_parts true false)" "${all% claude } "
-expect "saved answers" "$(select_parts true false </dev/null)" "${all% claude } "
+expect "no to claude" "$(printf '\n\n\n\n\n\n\nn\n\n' | select_parts true false)" "${all/claude /}"
+expect "saved answers" "$(select_parts true false </dev/null)" "${all/claude /}"
 sed -i '/^tmux=/d' "$HOME/.config/dotfiles/parts"
-expect "asks only for a new part" "$(echo n | select_parts true false)" "zshrc git starship atuin lazygit vscode "
-expect "--configure keeps answers as defaults" "$(printf '\n\n\n\n\n\n\ny\n' | select_parts true true)" "zshrc git starship atuin lazygit vscode claude "
+expect "asks only for a new part" "$(echo n | select_parts true false)" "zshrc git starship atuin lazygit vscode dotnet "
+expect "--configure keeps answers as defaults" "$(printf '\n\n\n\n\n\n\ny\n\n' | select_parts true true)" "zshrc git starship atuin lazygit vscode claude dotnet "
 expect "DOTFILES_PARTS" "$(DOTFILES_PARTS="zshrc git" select_parts false false </dev/null)" "zshrc git "
 if DOTFILES_PARTS="zhsrc" select_parts false false </dev/null; then fail "accepted an unknown part"; fi
 

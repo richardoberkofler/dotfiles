@@ -18,7 +18,8 @@ rm -rf "$probe"
 # The git config rewrites GitHub URLs to SSH; CI has no key, so use plain HTTPS
 export GIT_CONFIG_GLOBAL=/dev/null TERM=xterm-256color
 # This script runs in bash, so add the user bin dirs that zshrc/.zshrc puts on PATH
-export PATH="$HOME/.local/bin:$HOME/.atuin/bin:$PATH:$HOME/.bun/bin"
+export PATH="$HOME/.local/bin:$PATH:$HOME/.bun/bin"
+eval "$(mise env -s bash)"
 
 echo "[*] Default shell is zsh"
 [[ $(getent passwd "$(id -un)" | cut -d: -f7) == */zsh ]] || fail "default shell is not zsh"
@@ -26,16 +27,30 @@ echo "[*] Default shell is zsh"
 echo "[*] Configs are stowed from the repo"
 for f in .zshrc .config/git/config .config/git/ignore .config/git/github .config/atuin/config.toml \
   .config/lazygit/config.yml .config/starship.toml .config/tmux/tmux.conf \
-  .config/Code/User/settings.json .claude/settings.json .claude/CLAUDE.md; do
+  .config/Code/User/settings.json .claude/settings.json .claude/CLAUDE.md \
+  .config/mise/config.toml .config/mise/conf.d/{atuin,dotnet,lazygit,starship}.toml; do
   [[ $(realpath "$f") == "$HOME/dotfiles/"* ]] || fail "$HOME/$f is not linked into $HOME/dotfiles"
 done
 
 echo "[*] Tools are on the shell's PATH (also clones zinit and its plugins)"
 zsh -i -c '
   for t in git zsh tmux stow fzf eza zoxide rg jq direnv bwrap socat delta batcat fdfind tldr \
-           lazygit atuin gh glab starship uv claude bun ccusage; do
+           lazygit atuin gh glab starship uv claude bun ccusage mise dotnet; do
     whence -p $t >/dev/null || { echo "missing: $t" >&2; exit 1; }
   done'
+
+echo "[*] mise's tools are at their pinned versions and come first on PATH"
+missing=$(mise ls --missing 2>&1)
+[[ -z $missing ]] || fail "not installed: $missing"
+zsh -i -c '
+  for t in atuin dotnet glab lazygit starship; do
+    [[ $(whence -p $t) == $HOME/.local/share/mise/* ]] || { echo "$t is $(whence -p $t)" >&2; exit 1; }
+  done'
+
+echo "[*] A C# project builds and runs"
+app=$(mktemp -d)
+dotnet new console -o "$app" >/dev/null
+[[ $(dotnet run --project "$app") == "Hello, World!" ]] || fail "dotnet run failed"
 
 echo "[*] starship accepts its config (an older starship warns on unknown modules)"
 warnings=$(starship prompt 2>&1 >/dev/null)

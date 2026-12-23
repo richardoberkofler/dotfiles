@@ -39,7 +39,7 @@ jobs:
         run: bash .github/ci/test-select.sh
 
       - name: stow dry run
-        run: stow -n -v -t "$HOME" atuin claude git lazygit starship tmux vscode zshrc
+        run: stow -n -v -t "$HOME" atuin claude dotnet git lazygit mise starship tmux vscode zshrc
 
   # Runs the real installer on a fresh Ubuntu, so setup changes get executed,
   # not just syntax-checked. The image's `ubuntu` user has uid 1000, like the
@@ -47,6 +47,8 @@ jobs:
   install-ubuntu:
     runs-on: ubuntu-latest
     container: ubuntu:26.04
+    env:
+      GITHUB_TOKEN: ${{ github.token }} # mise asks the GitHub API about releases
     defaults:
       run:
         shell: bash
@@ -63,23 +65,25 @@ jobs:
         run: |
           cp -r "$GITHUB_WORKSPACE" /home/ubuntu/dotfiles
           chown -R ubuntu: /home/ubuntu/dotfiles
-          sudo -u ubuntu -H env CI=true bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+          sudo -u ubuntu -H env CI=true GITHUB_TOKEN="$GITHUB_TOKEN" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
 
       - name: Run install.sh again
-        run: sudo -u ubuntu -H env CI=true bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+        run: sudo -u ubuntu -H env CI=true GITHUB_TOKEN="$GITHUB_TOKEN" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
 
       - name: Check the result
         run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-install.sh
 
       - name: Deselect parts on the same machine
         run: |
-          sudo -u ubuntu -H env CI=true DOTFILES_PARTS="zshrc git" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+          sudo -u ubuntu -H env CI=true GITHUB_TOKEN="$GITHUB_TOKEN" DOTFILES_PARTS="zshrc git" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
           sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-parts.sh
 
   # A machine that only gets some parts: the others' tools must not be installed
   install-ubuntu-parts:
     runs-on: ubuntu-latest
     container: ubuntu:26.04
+    env:
+      GITHUB_TOKEN: ${{ github.token }} # mise asks the GitHub API about releases
     defaults:
       run:
         shell: bash
@@ -96,7 +100,7 @@ jobs:
         run: |
           cp -r "$GITHUB_WORKSPACE" /home/ubuntu/dotfiles
           chown -R ubuntu: /home/ubuntu/dotfiles
-          sudo -u ubuntu -H env CI=true DOTFILES_PARTS="zshrc git" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+          sudo -u ubuntu -H env CI=true GITHUB_TOKEN="$GITHUB_TOKEN" DOTFILES_PARTS="zshrc git" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
 
       - name: Check the result
         run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-parts.sh --fresh

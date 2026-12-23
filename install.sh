@@ -68,8 +68,9 @@ source setup/common.sh
 
 echo "[*] Stowing dotfiles ..."
 
-# windows_terminal/ isn't stowed: its settings live on the Windows side
-STOW_PACKAGES=()
+# windows_terminal/ isn't stowed: its settings live on the Windows side.
+# mise is always linked: it lists the tools every machine gets.
+STOW_PACKAGES=(mise)
 for part in "${PARTS[@]}"; do
   if has_part "$part"; then
     STOW_PACKAGES+=("$part")
@@ -88,6 +89,9 @@ done
 # instead of symlinking the whole ~/.claude (sessions, cache, ...) into the repo
 if has_part claude; then mkdir -p "$HOME/.claude"; fi
 
+# A real directory, so that each part links its own tool list into it
+mkdir -p "$HOME/.config/mise/conf.d"
+
 # Installers (atuin, uv, ...) may create regular files that block stow; back them up
 for pkg in "${STOW_PACKAGES[@]}"; do
   while IFS= read -r -d '' f; do
@@ -101,7 +105,9 @@ for pkg in "${STOW_PACKAGES[@]}"; do
   done < <(find "$pkg" -type f -print0)
 done
 
-if [ ${#STOW_PACKAGES[@]} -gt 0 ]; then stow -R "${STOW_PACKAGES[@]}"; fi
+stow -R "${STOW_PACKAGES[@]}"
+
+source setup/mise.sh
 
 # The Claude Code sandbox hides session sockets by fixed path (settings.json
 # can't expand variables); with another uid those rules would protect nothing.

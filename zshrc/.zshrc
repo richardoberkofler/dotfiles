@@ -113,13 +113,19 @@ fi
 typeset -U path
 path=(
   "$HOME/.local/bin"   # uv, pipx, Claude Code
-  "$HOME/.atuin/bin"   # atuin, when installed by its own installer
+  "$HOME/.atuin/bin"   # atuin on machines set up before mise
   $path
   "$HOME/.bun/bin"
   "$HOME/.dotnet/tools"
   /usr/local/texlive/*/bin/x86_64-linux(N/On[1])   # newest TeX Live, if installed
 )
 export PATH
+
+# Puts the tools that mise installed first on PATH. Run once here instead of `mise activate`,
+# which would add a hook to every prompt; rerun install.sh and open a new shell after a change.
+if [[ -x ~/.local/bin/mise ]]; then
+  eval "$(cd ~ && ~/.local/bin/mise env -s zsh)"
+fi
 
 # --- Starship Prompt ---
 (( $+commands[starship] )) && eval "$(starship init zsh)"

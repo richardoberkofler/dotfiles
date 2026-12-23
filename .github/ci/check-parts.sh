@@ -12,14 +12,15 @@ for f in .zshrc .config/git/config; do
   [[ $(realpath "$f") == "$HOME/dotfiles/"* ]] || fail "$HOME/$f is not linked"
 done
 for f in .claude/settings.json .claude/CLAUDE.md .config/tmux/tmux.conf .config/atuin/config.toml \
-  .config/lazygit/config.yml .config/starship.toml .config/Code/User/settings.json; do
+  .config/lazygit/config.yml .config/starship.toml .config/Code/User/settings.json \
+  .config/mise/conf.d/{atuin,dotnet,lazygit,starship}.toml; do
   [[ ! -e $f && ! -L $f ]] || fail "$HOME/$f is still there"
 done
 errors=$(TERM=xterm-256color zsh -i -c exit 2>&1 >/dev/null | grep -i 'not found' || true)
 [[ -z $errors ]] || fail "zsh complains: $errors"
 if [[ ${1:-} == --fresh ]]; then
-  for t in claude bun bwrap socat tmux lazygit atuin starship; do
-    if PATH="$HOME/.local/bin:$HOME/.bun/bin:$HOME/.atuin/bin:$PATH" command -v "$t"; then fail "$t was installed"; fi
+  for t in claude bun bwrap socat tmux lazygit atuin starship dotnet; do
+    if PATH="$HOME/.local/bin:$HOME/.bun/bin:$HOME/.local/share/mise/shims:$PATH" command -v "$t"; then fail "$t was installed"; fi
   done
 fi
 echo "[*] All checks passed"

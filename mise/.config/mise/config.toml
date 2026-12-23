@@ -1,0 +1,5 @@
+# Tools every machine gets, installed by mise at these exact versions. Tools that belong to
+# one part are in that part's .config/mise/conf.d/, so only machines with the part get them.
+# To update: change the version, then rerun install.sh.
+[tools]
+glab = "1.141.0"
