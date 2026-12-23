@@ -122,7 +122,7 @@ path=(
 export PATH
 
 # --- Starship Prompt ---
-eval "$(starship init zsh)"
+(( $+commands[starship] )) && eval "$(starship init zsh)"
 
 # --- Zoxide ---
 # Skipped inside Claude Code: its shell snapshot keeps the `cd` function but drops

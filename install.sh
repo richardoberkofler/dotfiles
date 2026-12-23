@@ -7,9 +7,12 @@ DOTFILES_REPO="git@github.com:richardoberkofler/dotfiles.git"
 DOTFILES_DIR="$HOME/dotfiles/"
 
 NO_PULL=false
+CONFIGURE=false
 for arg in "$@"; do
   if [ "$arg" == "--no-pull" ]; then
     NO_PULL=true
+  elif [ "$arg" == "--configure" ]; then
+    CONFIGURE=true # ask again which parts this machine gets
   fi
 done
 
@@ -30,12 +33,26 @@ elif [ -z "${CI:-}" ]; then
   elif [ "$NO_PULL" = false ]; then
     echo "Updating dotfiles..."
     git -C "$DOTFILES_DIR" pull
+    # The pull may have changed this script: continue with the new version
+    exec "$DOTFILES_DIR/install.sh" --no-pull "$@"
   fi
 else
   echo "[*] CI detected, skipping clone/pull."
 fi
 
 cd "$DOTFILES_DIR"
+
+# Ask first, so the rest runs unattended. Without a terminal, or in CI, nothing is asked.
+source setup/select.sh
+ASK=false
+if [ -t 0 ] && [ -z "${CI:-}" ]; then ASK=true; fi
+choose_parts "$ASK" "$CONFIGURE"
+if has_part git; then
+  # A real directory, so that stow links the files in it and the machine's own git config
+  # stays out of the repo
+  mkdir -p "$HOME/.config/git"
+  if [ "$ASK" = true ]; then setup_git_identity; fi
+fi
 
 # OS-specific setup
 if [ -f /etc/arch-release ]; then
@@ -52,11 +69,24 @@ source setup/common.sh
 echo "[*] Stowing dotfiles ..."
 
 # windows_terminal/ isn't stowed: its settings live on the Windows side
-STOW_PACKAGES=(atuin claude git lazygit starship tmux vscode zshrc)
+STOW_PACKAGES=()
+for part in "${PARTS[@]}"; do
+  if has_part "$part"; then
+    STOW_PACKAGES+=("$part")
+    continue
+  fi
+  # Not selected: remove its links, but leave installed programs alone
+  stow -D "$part"
+  leftovers=$(git ls-files --others -- "$part")
+  if [ -n "$leftovers" ]; then
+    echo "Apps wrote these files into $DOTFILES_DIR through old links; move or delete them:"
+    echo "$leftovers"
+  fi
+done
 
 # Make sure ~/.claude is a real directory so stow links only settings.json
 # instead of symlinking the whole ~/.claude (sessions, cache, ...) into the repo
-mkdir -p "$HOME/.claude"
+if has_part claude; then mkdir -p "$HOME/.claude"; fi
 
 # Installers (atuin, uv, ...) may create regular files that block stow; back them up
 for pkg in "${STOW_PACKAGES[@]}"; do
@@ -71,13 +101,13 @@ for pkg in "${STOW_PACKAGES[@]}"; do
   done < <(find "$pkg" -type f -print0)
 done
 
-stow -R "${STOW_PACKAGES[@]}"
+if [ ${#STOW_PACKAGES[@]} -gt 0 ]; then stow -R "${STOW_PACKAGES[@]}"; fi
 
 # The Claude Code sandbox hides session sockets by fixed path (settings.json
 # can't expand variables); with another uid those rules would protect nothing.
-if [ "$(id -u)" != "1000" ]; then
+if has_part claude && [ "$(id -u)" != "1000" ]; then
   echo "WARNING: uid is $(id -u), but claude/.claude/settings.json hides sockets under /run/user/1000." >&2
   echo "         Change those sandbox.filesystem.denyRead paths to /run/user/$(id -u)." >&2
 fi
 
-echo '[*] Done. Restart your terminal or run: exec zsh'
+echo '[*] Done. Restart your terminal.'

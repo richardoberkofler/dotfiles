@@ -2,6 +2,9 @@
 
 echo "[*] Running Arch Linux setup..."
 
+# An install.sh from before the parts selection, still running after its own `git pull`
+declare -F has_part >/dev/null || has_part() { return 0; }
+
 if [ -n "${CI:-}" ]; then
   sudo sed -i '/^#en_US.UTF-8 UTF-8/s/^#//' /etc/locale.gen
   sudo locale-gen
@@ -13,12 +16,21 @@ else
   sudo localectl set-locale LANG=de_AT.UTF-8
 fi
 
-# bubblewrap + socat: required by the Claude Code sandbox.
+parts_packages=()
+if has_part zshrc; then parts_packages+=(zsh fzf eza zoxide direnv); fi
+if has_part git; then parts_packages+=(git-delta); fi
+if has_part tmux; then parts_packages+=(tmux fzf); fi
+if has_part starship; then parts_packages+=(starship); fi
+if has_part atuin; then parts_packages+=(atuin); fi
+if has_part lazygit; then parts_packages+=(lazygit git-delta); fi
+# Required by the Claude Code sandbox
+if has_part claude; then parts_packages+=(bubblewrap socat); fi
+
 # -Syu (full upgrade) is deliberate: Arch doesn't support installing on a partially upgraded system.
-sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide htop stow \
-  ripgrep atuin jq playerctl cloc direnv glab github-cli bubblewrap socat \
-  git-delta bat fd tealdeer \
-  python-pip python-setuptools python-wheel python-build
+sudo pacman -Syu --noconfirm --needed git curl unzip base-devel htop stow \
+  ripgrep jq playerctl cloc glab github-cli bat fd tealdeer \
+  python-pip python-setuptools python-wheel python-build \
+  "${parts_packages[@]}"
 
 if ! command -v yay &>/dev/null; then
   echo "Installing yay (AUR helper)..."

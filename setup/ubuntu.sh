@@ -2,6 +2,9 @@
 
 echo "[*] Running Ubuntu setup..."
 
+# An install.sh from before the parts selection, still running after its own `git pull`
+declare -F has_part >/dev/null || has_part() { return 0; }
+
 # Never stop for questions (tzdata and friends), also in minimal images and CI
 apt_install() {
   sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
@@ -21,13 +24,21 @@ else
   sudo localectl set-locale LANG=de_AT.UTF-8
 fi
 
-# bubblewrap + socat: required by the Claude Code sandbox
-apt_install git zsh tmux curl unzip build-essential fzf eza zoxide htop \
-  ripgrep stow cloc wl-clipboard jq direnv bubblewrap socat fontconfig \
-  git-delta bat fd-find tealdeer
+parts_packages=()
+if has_part zshrc; then parts_packages+=(zsh fzf eza zoxide direnv); fi
+if has_part git; then parts_packages+=(git-delta); fi
+if has_part tmux; then parts_packages+=(tmux fzf wl-clipboard); fi
+if has_part starship; then parts_packages+=(fontconfig); fi
+if has_part lazygit; then parts_packages+=(git-delta); fi
+# Required by the Claude Code sandbox
+if has_part claude; then parts_packages+=(bubblewrap socat); fi
+
+apt_install git curl unzip build-essential htop ripgrep stow cloc jq bat fd-find tealdeer \
+  "${parts_packages[@]}"
 
 # Packaged since Ubuntu 25.04; older releases (e.g. WSL on 24.04) use the fallbacks below
 for pkg in atuin glab; do
+  if [ "$pkg" = atuin ] && ! has_part atuin; then continue; fi
   if apt-cache show "$pkg" >/dev/null 2>&1; then
     apt_install "$pkg"
   fi
@@ -35,7 +46,7 @@ done
 
 # lazygit from the release binary: apt's version (0.57) predates the
 # `diffRenderers` key used in lazygit/.config/lazygit/config.yml
-if ! command -v lazygit &>/dev/null; then
+if has_part lazygit && ! command -v lazygit &>/dev/null; then
   case "$(uname -m)" in
     aarch64 | arm64) lazygit_arch=arm64 ;;
     *) lazygit_arch=x86_64 ;;
@@ -51,7 +62,7 @@ if ! command -v lazygit &>/dev/null; then
   rm -rf "$lazygit_tmp"
 fi
 
-if ! command -v atuin &>/dev/null; then
+if has_part atuin && ! command -v atuin &>/dev/null; then
   # Installs to ~/.atuin/bin; PATH is set in zshrc/.zshrc, not by the installer
   curl --proto '=https' --tlsv1.2 -LsSf https://github.com/atuinsh/atuin/releases/latest/download/atuin-installer.sh |
     ATUIN_NO_MODIFY_PATH=1 sh
@@ -76,13 +87,13 @@ fi
 # starship from its installer: apt's version (1.22) doesn't know all modules
 # configured in starship/.config/starship.toml (e.g. [cpp])
 # Into ~/.local/bin (on PATH via zshrc/.zshrc), so the installer needs no sudo of its own
-if ! command -v starship &>/dev/null && [ ! -x "$HOME/.local/bin/starship" ]; then
+if has_part starship && ! command -v starship &>/dev/null && [ ! -x "$HOME/.local/bin/starship" ]; then
   mkdir -p "$HOME/.local/bin"
   curl -sS https://starship.rs/install.sh | sh -s -- -y -b "$HOME/.local/bin"
 fi
 
 # Install JetBrainsMono Nerd Font (needed for starship icons)
-if ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
+if has_part starship && ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
   mkdir -p "$HOME/.local/share/fonts/JetBrainsMono"
   curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz | \
     tar -xJ -C "$HOME/.local/share/fonts/JetBrainsMono" --wildcards '*.ttf'
@@ -90,7 +101,7 @@ if ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
 fi
 
 # Use the Nerd Font in Ptyxis (default Ubuntu terminal), if present
-if gsettings list-schemas 2>/dev/null | grep -qx org.gnome.Ptyxis; then
+if has_part starship && gsettings list-schemas 2>/dev/null | grep -qx org.gnome.Ptyxis; then
   gsettings set org.gnome.Ptyxis use-system-font false
   gsettings set org.gnome.Ptyxis font-name 'JetBrainsMono Nerd Font Mono 11'
 fi
