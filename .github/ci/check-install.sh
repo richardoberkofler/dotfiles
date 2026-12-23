@@ -54,7 +54,6 @@ dotnet new console -o "$app" >/dev/null
 
 echo "[*] Folders that the Claude Code sandbox opens exist"
 jq -r '.sandbox.filesystem | (.allowRead + .allowWrite)[]' "$HOME/.claude/settings.json" | while read -r dir; do
-  [[ $dir == *\** ]] && continue  # Claude Code looks up wildcards for each command
   [[ -d ${dir/#\~/$HOME} ]] || fail "$dir is missing, so its sandbox entry has no effect"
 done
 [[ -f $HOME/.nuget/NuGet/NuGet.Config ]] || fail "NuGet.Config is missing"

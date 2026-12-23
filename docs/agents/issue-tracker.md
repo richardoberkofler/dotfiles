@@ -4,7 +4,7 @@ Issues and specs for this repo live as GitHub issues (`richardoberkofler/dotfile
 
 ## Running `gh` here
 
-`gh` only sees its login when it runs as a single command: with pipes, `&&`, a redirect, a heredoc or `$(...)`, or from a script, it runs in the sandbox and fails for lack of auth. So:
+`gh` only sees its login when it runs as a single command, or piped only into `tee .scratch/<file>`: with other pipes, `&&`, a redirect, a heredoc or `$(...)`, or from a script, it runs in the sandbox and fails for lack of auth. So:
 
 - Write multi-line bodies to a file in `.scratch/` first and pass it with `--body-file`, never as a heredoc.
 - Filter output with `gh`'s own `--json … --jq '…'`, not by piping into `jq`. Don't write `[.field …]` in the expression: Claude Code takes it for a path and denies the command. Use `{…}` or `map(…)`.

@@ -169,8 +169,7 @@ A few consequences worth knowing:
 - Claude can't edit its own settings file. Change it yourself, e.g. by copying a proposal over it.
 - Claude works in its built-in worktrees under `.claude/worktrees/`: in a subagent started with worktree isolation, or in a session you start with `claude -w <name>`. The settings deny `git worktree add`, `move` and `remove`, so worktrees in other places are made in a normal terminal.
 - uv and .NET run inside the sandbox. Their caches are writable, but the Pythons, the SDK and `NuGet.Config` are read-only, so install a missing Python or SDK yourself. If a private feed's password is in `~/.nuget/NuGet/NuGet.Config`, sandboxed commands can read it.
-- Scripts that call gh or glab run inside the sandbox and fail there, because the login is hidden. Have Claude run gh or glab itself and give the script the result.
-- Large command output is saved under `~/.claude/projects/<project>/<session>/tool-results`. Sandboxed commands can read those folders, for all projects, so Claude can filter the output. The session transcripts next to them stay hidden.
+- Scripts that call gh or glab run inside the sandbox and fail there, because the login is hidden. Have Claude save the output with `glab … | tee .scratch/<file>` and give the script that file. `tee` into `.scratch/` is the only pipe that keeps gh and glab outside the sandbox.
 - The sandbox hides sockets under `/run/user/1000`. If your uid isn't 1000, `install.sh` warns; adjust those paths in the settings.
 
 ## Testing

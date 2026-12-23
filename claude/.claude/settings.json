@@ -26,7 +26,8 @@
       "Bash(glab label list *)",
       "Bash(glab release list *)",
       "Bash(glab release view *)",
-      "Bash(glab auth status)"
+      "Bash(glab auth status)",
+      "Bash(tee .scratch/*)"
     ],
     "deny": [
       "Bash(git push -f*)",
@@ -162,7 +163,8 @@
       "git pull *",
       "git ls-remote *",
       "gh *",
-      "glab *"
+      "glab *",
+      "tee .scratch/*"
     ],
     "network": {
       "allowedDomains": [
@@ -181,8 +183,7 @@
         "~/.local/bin",
         "~/.local/share/uv/python",
         "~/.local/share/mise/dotnet-root",
-        "~/.nuget/NuGet",
-        "~/.claude/projects/*/*/tool-results"
+        "~/.nuget/NuGet"
       ],
       "allowWrite": [
         "~/.cache/uv",
