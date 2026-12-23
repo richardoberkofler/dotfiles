@@ -54,7 +54,7 @@ fi
 # Install JetBrainsMono Nerd Font (needed for starship icons)
 if has_part starship && ! fc-list | grep -qi "JetBrainsMono Nerd Font"; then
   mkdir -p "$HOME/.local/share/fonts/JetBrainsMono"
-  curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/JetBrainsMono.tar.xz | \
+  curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz | \
     tar -xJ -C "$HOME/.local/share/fonts/JetBrainsMono" --wildcards '*.ttf'
   fc-cache -f
 fi

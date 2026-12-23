@@ -1,2 +1,3 @@
 [tools]
+# renovate: datasource=github-releases depName=jesseduffield/lazygit
 lazygit = "0.68.0"

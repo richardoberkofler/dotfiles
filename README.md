@@ -115,23 +115,27 @@ A new repo without a remote counts as work, so add the GitHub remote before the 
 
 ## Pinned tools
 
-[mise](https://mise.jdx.dev) installs atuin, glab, lazygit, starship and the .NET SDK, at the same versions on Arch and Ubuntu. Each part lists its own tool in `<part>/.config/mise/conf.d/`, so a machine only gets the tools of its parts. To update one, change its version there and rerun `install.sh`.
+[mise](https://mise.jdx.dev) installs atuin, glab, lazygit, starship and the .NET SDK, at the same versions on Arch and Ubuntu. Each part lists its own tool in `<part>/.config/mise/conf.d/`, so a machine only gets the tools of its parts. To update one, change its version there and rerun `install.sh`. A new tool needs a `# renovate:` comment above it, like the others have.
 
 On a machine set up before mise, the older copies stay installed, but the shell uses mise's.
 
 For C#, the SDK builds .NET 10 projects. If a project's `global.json` asks for another one, run `mise install dotnet@<version>`; SDKs install side by side.
 
-## Updating plugins
+## Updating pinned versions
 
-Everything that runs on every shell start is pinned, so updates are deliberate:
+Once a month [Renovate](https://docs.renovatebot.com) opens one pull request with all minor updates, and separate ones for major versions (`.github/renovate.json5`). Releases must be a week old; plugins pinned to a commit have no such delay, so look at their changes before merging. Nothing merges by itself. The "Dependency Dashboard" issue lists what is pending and can start an update early. This needs the [Renovate app](https://github.com/apps/renovate) on the repo.
+
+Merging only changes the pin. To apply it on a machine, pull and follow the last column, which is also how to update by hand:
 
 | What | Pinned in | To update |
 | --- | --- | --- |
 | zinit and zsh plugins | `ver'<commit>'` in `zshrc/.zshrc` | change the hash, then `zinit update <plugin>` |
 | tmux plugins | `#<tag>` in `tmux/.config/tmux/tmux.conf` | change the tag, then prefix + `U` |
+| mise tools | `<part>/.config/mise/conf.d/` and `mise/.config/mise/config.toml` | change it, then rerun `install.sh` |
 | TPM | commit in `setup/common.sh` | change the hash, then check it out in `~/.tmux/plugins/tpm` |
 | mise | `MISE_PIN` in `setup/mise.sh` | change it, then rerun `install.sh` |
 | ccusage | version in `setup/common.sh` | change it, then `bun add -g ccusage@<version>` |
+| JetBrainsMono Nerd Font (Ubuntu) | version in `setup/ubuntu.sh` | change it, delete `~/.local/share/fonts/JetBrainsMono`, then rerun `install.sh` |
 
 `tmux-fzf-url` has no release tags, so it follows its default branch.
 
