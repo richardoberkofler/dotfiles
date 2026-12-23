@@ -81,4 +81,34 @@ for url in "" git@github.com:a/b.git; do
     "$(git -C "$dir" -c gpg.ssh.allowedSignersFile="$HOME/signers" log -1 --format='%G? %GS')" \
     "G $(git -C "$dir" config user.email)"
 done
+
+echo "[*] WSL: keys from 1Password"
+new_machine
+mkdir -p "$HOME/bin" "$HOME/users/me/AppData/Local/Microsoft/WindowsApps"
+ln -s "$repo/1password/.config/git/1password" "$HOME/.config/git/1password"
+ln -s "$repo/1password/.local/bin/op-ssh-signer" "$HOME/bin/op-ssh-signer"
+for k in work personal; do ssh-keygen -q -t ed25519 -N '' -C "$k key" -f "$HOME/$k"; done
+eval "$(ssh-agent -s)" >/dev/null
+trap 'ssh-agent -k >/dev/null' EXIT
+ssh-add -q "$HOME/work" "$HOME/personal"
+# Stand-ins for the Windows programs; the agent plays 1Password's
+printf '#!/bin/sh\nssh-add "$@" | sed "s/$/\\r/"\n' > "$HOME/bin/ssh-add.exe"
+printf '#!/bin/sh\necho used >> "$HOME/signer-calls"; exec ssh-keygen "$@"\n' \
+  > "$HOME/users/me/AppData/Local/Microsoft/WindowsApps/op-ssh-sign-wsl.exe"
+chmod +x "$HOME/bin/ssh-add.exe" "$HOME"/users/me/AppData/Local/Microsoft/WindowsApps/*.exe
+export PATH="$HOME/bin:$PATH" WINDOWS_USERS="$HOME/users"
+printf '%s\n' work me@work.example 1 '' 3 2 |
+  WSL_DISTRO_NAME="test" bash -c 'set -euo pipefail; source "$1/setup/select.sh"; SELECTED[1password]=yes; setup_git_identity' _ "$repo" >/dev/null 2>&1
+{ echo "me@work.example $(cat "$HOME/work.pub")"; echo "$public $(cat "$HOME/personal.pub")"; } > "$HOME/signers"
+for url in "" git@github.com:a/b.git; do
+  dir=$(mktemp -d)
+  git init -q "$dir"
+  if [ -n "$url" ]; then git -C "$dir" remote add origin "$url"; fi
+  git -C "$dir" commit -q --allow-empty -m test
+  expect "1Password signature, remote '$url'" \
+    "$(git -C "$dir" -c gpg.ssh.allowedSignersFile="$HOME/signers" log -1 --format='%G? %GS')" \
+    "G $(git -C "$dir" config user.email)"
+done
+expect "signed by 1Password, verified by ssh-keygen" "$(wc -l < "$HOME/signer-calls")" 2
+expect "git uses" "$(git config core.sshCommand)" ssh.exe
 echo "[*] All checks passed"

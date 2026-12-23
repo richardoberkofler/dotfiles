@@ -4,7 +4,7 @@
 
 PARTS=(zshrc git tmux starship atuin lazygit vscode claude dotnet)
 # Only WSL has a Windows side
-if [ -n "${WSL_DISTRO_NAME:-}" ]; then PARTS+=(windows); fi
+if [ -n "${WSL_DISTRO_NAME:-}" ]; then PARTS+=(1password windows); fi
 SELECTION_FILE="$HOME/.config/dotfiles/parts"
 declare -A SELECTED=()
 
@@ -16,6 +16,7 @@ part_label() {
     atuin) echo "atuin shell history" ;;
     vscode) echo "VS Code settings for Linux" ;;
     claude) echo "Claude Code, with its sandbox and status line" ;;
+    1password) echo "SSH keys from 1Password on Windows, for git and signing" ;;
     windows) echo "Windows Terminal and VS Code settings on Windows, and .wslconfig" ;;
     dotnet) echo ".NET SDK, for C#" ;;
     *) echo "$1" ;;
@@ -63,7 +64,7 @@ save_selection() {
 # choose_parts <ask: true|false> <configure: true|false>
 # DOTFILES_PARTS="zshrc git" selects without asking. Otherwise asks for every part that has no
 # saved answer (all of them with --configure). If it can't ask, those parts are
-# installed, except for the Windows side: that changes files outside this distro.
+# installed, except for the Windows side: that changes files outside this distro, or needs 1Password there.
 choose_parts() {
   local ask=$1 configure=$2 part default status
   load_selection
@@ -82,7 +83,7 @@ choose_parts() {
   if [ "$ask" = false ]; then
     for part in "${PARTS[@]}"; do
       default=yes
-      if [ "$part" = windows ]; then default=no; fi
+      if [[ $part == windows || $part == 1password ]]; then default=no; fi
       SELECTED[$part]=${SELECTED[$part]:-$default}
     done
     return 0
@@ -111,6 +112,23 @@ ask_value() {
   printf -v "$2" '%s' "$answer"
 }
 
+# ask_key <question> <variable>: a signing key, as a path or, from 1Password, as the public key
+ask_key() {
+  local i answer key_type key_data name
+  if [ ${#OP_KEYS[@]} -eq 0 ]; then ask_value "$1 (path to the .pub file)" "$2"; return; fi
+  echo "Keys in 1Password:"
+  for i in "${!OP_KEYS[@]}"; do
+    read -r key_type key_data name <<< "${OP_KEYS[i]}"
+    echo "  $((i + 1))) $name ($key_type)"
+  done
+  while true; do
+    read -r -p "$1 (number): " answer || return 1
+    [[ $answer =~ ^[1-9][0-9]?$ ]] && [ "$answer" -le ${#OP_KEYS[@]} ] && break
+  done
+  read -r key_type key_data name <<< "${OP_KEYS[answer - 1]}"
+  printf -v "$2" 'key::%s %s' "$key_type" "$key_data"
+}
+
 # Writes ~/.config/git/local (and github.local on a work machine) if there is none yet.
 # Never touches existing files.
 setup_git_identity() {
@@ -127,16 +145,23 @@ setup_git_identity() {
     return 0
   fi
 
-  if compgen -G "$HOME/.ssh/*.pub" >/dev/null; then
+  OP_KEYS=()
+  if has_part 1password; then
+    mapfile -t OP_KEYS < <(ssh-add.exe -L 2>/dev/null </dev/null | tr -d '\r' | grep -E '^(ssh|ecdsa|sk)-')
+    if [ ${#OP_KEYS[@]} -eq 0 ]; then
+      echo "Found no keys in 1Password. On Windows, unlock it and turn on its SSH agent (Settings > Developer), then rerun." >&2
+      return 1
+    fi
+  elif compgen -G "$HOME/.ssh/*.pub" >/dev/null; then
     echo "Public keys in ~/.ssh:"
     printf '  %s\n' "$HOME"/.ssh/*.pub
   fi
   if [ "$kind" = work ]; then
     ask_value "Work email" email
-    ask_value "Work signing key (path to the .pub file)" work_key
+    ask_key "Work signing key" work_key
     read -r -p "Work Git host to reach over SSH, e.g. gitlab.example.com (empty for none): " host || return 1
   fi
-  ask_value "Personal signing key (path to the .pub file)" personal_key
+  ask_key "Personal signing key" personal_key
 
   # Written to a temporary folder first, so an interrupted run leaves no half a config
   mkdir -p "$dir"
