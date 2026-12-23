@@ -90,8 +90,6 @@
 
   // ===================== Extensions & Recommendations =====================
   "extensions.ignoreRecommendations": true,
-  "projectManager.git.baseFolders": ["~/repos/"],
-  "projectManager.tags": ["personal", "work"],
 
   // ===================== Git =====================
   "git.autofetch": true,
@@ -126,7 +124,6 @@
   "csharp.debug.logging.elapsedTiming": true,
   "workbench.colorCustomizations": {},
   "lazygit.command": "lazygit; exit",
-  "claudeCode.preferredLocation": "sidebar",
   "editor.unicodeHighlight.nonBasicASCII": false,
   "yaml.disableSchemaDetection": [
     "**/docker-compose.yml",
@@ -145,6 +142,5 @@
     "**/.forgejo/workflows/*.yaml",
   ],
   "chat.viewSessions.orientation": "stacked",
-  "claudeCode.hideOnboarding": true,
   "notebook.lineNumbers": "on",
 }

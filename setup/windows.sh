@@ -52,6 +52,20 @@ swapFile=$escaped\\\\swap.vhdx"
   echo "Wrote $config. It applies after 'wsl --shutdown' in PowerShell, which stops all distros."
 }
 
+# Runs VS Code's CLI on Windows. Not through its `code` script, which would act on WSL instead.
+windows_code() { (cd "$VSCODE_BIN" && "$(command -v cmd.exe || wslpath 'C:\Windows\System32\cmd.exe')" /d /c code.cmd "$@"); }
+
+setup_windows_extensions() {
+  local program_files
+  VSCODE_BIN="$1/Programs/Microsoft VS Code/bin"
+  if [ ! -f "$VSCODE_BIN/code.cmd" ]; then
+    program_files=$(windows_dir PROGRAMFILES) || return 0
+    VSCODE_BIN="$program_files/Microsoft VS Code/bin"
+  fi
+  # windows.py already says so when VS Code isn't there
+  if [ -f "$VSCODE_BIN/code.cmd" ]; then install_vscode_extensions "$(vscode_extensions)" windows_code; fi
+}
+
 setup_windows_side() {
   local home local_appdata roaming
   echo "[*] Setting up the Windows side ..."
@@ -60,6 +74,7 @@ setup_windows_side() {
     echo "WARNING: can't reach Windows from here (is WSL interop on?). Skipped its settings." >&2
     return 0
   fi
-  python3 setup/windows.py . "$local_appdata" "$roaming"
+  python3 setup/windows.py . "$local_appdata" "$roaming" "$(vscode_extensions wsl)"
+  setup_windows_extensions "$local_appdata"
   write_wslconfig "$home"
 }

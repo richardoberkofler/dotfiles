@@ -46,6 +46,7 @@ cd "$DOTFILES_DIR"
 
 # Ask first, so the rest runs unattended. Without a terminal, or in CI, nothing is asked.
 source setup/select.sh
+source setup/vscode.sh
 source setup/windows.sh
 ASK=false
 if [ -t 0 ] && [ -z "${CI:-}" ]; then ASK=true; fi
@@ -122,6 +123,7 @@ source setup/mise.sh
 source setup/plugins.sh
 update_plugins
 if has_part claude; then source setup/claude-sandbox.sh; fi
+if has_part vscode; then setup_vscode_linux; fi
 
 if has_part windows; then setup_windows_side; fi
 

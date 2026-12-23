@@ -14,6 +14,9 @@ case "$*" in
   *%USERPROFILE%*) printf 'C:\\Users\\me\r\n' ;;
   *%LOCALAPPDATA%*) printf 'C:\\Users\\me\\AppData\\Local\r\n' ;;
   *%APPDATA%*) printf 'C:\\Users\\me\\AppData\\Roaming\r\n' ;;
+  *%PROGRAMFILES%*) printf 'C:\\Program Files\r\n' ;;
+  "/d /c code.cmd --list-extensions") [ -f code.cmd ] && printf 'EditorConfig.EditorConfig\r\nown.extension\r\n' ;;
+  "/d /c code.cmd "*) [ -f code.cmd ] && echo "$*" >> "$HOME/code-calls" ;;
 esac
 S
 cat > "$root/bin/wslpath" <<'S'
@@ -29,7 +32,7 @@ chmod +x "$root"/bin/*
 win="$FAKE_C/Users/me"
 terminal="$win/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState"
 code="$win/AppData/Roaming/Code"
-run() { (cd "$repo" && bash -c 'set -euo pipefail; source setup/windows.sh; "$@"' _ "$@"); }
+run() { (cd "$repo" && bash -c 'set -euo pipefail; source setup/vscode.sh; source setup/windows.sh; "$@"' _ "$@"); }
 q() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); print(eval(sys.argv[2]))' "$1" "$2"; }
 
 echo "[*] Nothing installed on Windows yet"
@@ -64,6 +67,7 @@ expect "key bindings" "$(q "$t" '[k["id"] for k in d["keybindings"] if k["keys"]
   "['Own.key', 'User.copy.644BA8F2']"
 v="$code/User/settings.json"
 expect "VS Code" "$(q "$v" 'd["python.defaultInterpreterPath"], d["editor.fontSize"]')" "('C:\\\\py.exe', 14)"
+[[ $(q "$v" '"ms-python.python" in d["remote.defaultExtensionsIfInstalledLocally"]') == True ]] || fail "no extensions for WSL"
 cmp "$root/before.json" "$terminal"/settings.json.*.bak || fail "the backup differs from the original"
 
 echo "[*] A rerun changes nothing"
@@ -71,6 +75,18 @@ sum=$(cat "$t" "$v" | sha256sum)
 run setup_windows_side >/dev/null
 expect "rerun" "$(cat "$t" "$v" | sha256sum)" "$sum"
 expect "backups" "$(find "$win" -name '*.bak' | wc -l)" 2
+
+echo "[*] VS Code extensions"
+[ ! -e "$HOME/code-calls" ] || fail "extensions were installed without VS Code"
+for bin in "$FAKE_C/Program Files" "$win/AppData/Local/Programs"; do
+  mkdir -p "$bin/Microsoft VS Code/bin"
+  touch "$bin/Microsoft VS Code/bin/code.cmd"
+  rm -f "$HOME/code-calls"
+  run setup_windows_side >/dev/null
+  calls=$(cat "$HOME/code-calls")
+  [[ $calls == *"--install-extension ms-python.python"* ]] || fail "missing extensions weren't installed: $calls"
+  [[ $calls != *editorconfig* ]] || fail "an installed extension was installed again"
+done
 
 echo "[*] Broken settings are left alone"
 echo '{ "a": ' > "$t"
