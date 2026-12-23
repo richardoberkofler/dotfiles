@@ -4,8 +4,8 @@ eval "$(dircolors -b)"
 
 # --- Editor ---
 # --wait: block until the file is closed, so callers (crontab -e, git rebase -i, ...) see the edits.
-# Over SSH there's no VS Code window to open, so use a terminal editor.
-if [[ -n $SSH_CONNECTION ]]; then
+# Over SSH there's no VS Code window to open, so use a terminal editor, also where it isn't installed.
+if [[ -n $SSH_CONNECTION ]] || (( ! $+commands[code] )); then
   export EDITOR=nano
 else
   export EDITOR='code --wait'

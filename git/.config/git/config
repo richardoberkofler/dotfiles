@@ -15,8 +15,8 @@
         last = log -1 HEAD
         amend = commit --amend --no-edit
 
+# No editor here: git uses $EDITOR, set in zshrc/.zshrc
 [core]
-        editor = nano
 	pager = delta
 	untrackedCache = true
 [interactive]
@@ -49,13 +49,17 @@
 [rerere]
 	enabled = true
 [diff]
-	tool = vimdiff
+	tool = vscode
 	color = auto
 	algorithm = histogram
 	colorMoved = default
 [merge]
-	tool = vimdiff
+	tool = vscode
 	conflictStyle = zdiff3
+[difftool "vscode"]
+	cmd = code --wait --diff \"$LOCAL\" \"$REMOTE\"
+[mergetool "vscode"]
+	cmd = code --wait --merge \"$REMOTE\" \"$LOCAL\" \"$BASE\" \"$MERGED\"
 [branch]
 	sort = -committerdate
 [help]
