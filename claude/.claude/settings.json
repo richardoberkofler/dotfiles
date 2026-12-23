@@ -169,8 +169,20 @@
       "allowAllUnixSockets": true
     },
     "filesystem": {
-      "allowWrite": ["~/.cache/uv"],
-      "denyWrite": ["/mnt"],
+      "allowRead": [
+        "~/.local/bin",
+        "~/.local/share/uv/python",
+        "~/.local/share/mise/dotnet-root",
+        "~/.nuget/NuGet"
+      ],
+      "allowWrite": [
+        "~/.cache/uv",
+        "~/.dotnet",
+        "~/.local/share/NuGet",
+        "~/.nuget/packages",
+        "~/.templateengine"
+      ],
+      "denyWrite": ["/mnt", "~/.dotnet/tools"],
       "denyRead": [
         "/mnt",
         "/run/user/1000",

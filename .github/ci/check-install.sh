@@ -52,6 +52,12 @@ app=$(mktemp -d)
 dotnet new console -o "$app" >/dev/null
 [[ $(dotnet run --project "$app") == "Hello, World!" ]] || fail "dotnet run failed"
 
+echo "[*] Folders that the Claude Code sandbox opens exist"
+jq -r '.sandbox.filesystem | (.allowRead + .allowWrite)[]' "$HOME/.claude/settings.json" | while read -r dir; do
+  [[ -d ${dir/#\~/$HOME} ]] || fail "$dir is missing, so its sandbox entry has no effect"
+done
+[[ -f $HOME/.nuget/NuGet/NuGet.Config ]] || fail "NuGet.Config is missing"
+
 echo "[*] starship accepts its config (an older starship warns on unknown modules)"
 warnings=$(starship prompt 2>&1 >/dev/null)
 [[ -z $warnings ]] || fail "starship warns: $warnings"

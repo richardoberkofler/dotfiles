@@ -108,6 +108,7 @@ done
 stow -R "${STOW_PACKAGES[@]}"
 
 source setup/mise.sh
+if has_part claude; then source setup/claude-sandbox.sh; fi
 
 # The Claude Code sandbox hides session sockets by fixed path (settings.json
 # can't expand variables); with another uid those rules would protect nothing.
