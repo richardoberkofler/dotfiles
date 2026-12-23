@@ -112,6 +112,7 @@ done
 stow -R "${STOW_PACKAGES[@]}"
 
 source setup/mise.sh
+if has_part claude; then source setup/claude-sandbox.sh; fi
 
 if has_part windows; then setup_windows_side; fi
 

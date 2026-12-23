@@ -138,6 +138,7 @@ A few consequences worth knowing:
 
 - Claude can't edit its own settings file. Change it yourself, e.g. by copying a proposal over it.
 - Claude works in its built-in worktrees under `.claude/worktrees/`: in a subagent started with worktree isolation, or in a session you start with `claude -w <name>`. The settings deny `git worktree add`, `move` and `remove`, so worktrees in other places are made in a normal terminal.
+- uv and .NET run inside the sandbox. Their caches are writable, but the Pythons, the SDK and `NuGet.Config` are read-only, so install a missing Python or SDK yourself. If a private feed's password is in `~/.nuget/NuGet/NuGet.Config`, sandboxed commands can read it.
 - The sandbox hides sockets under `/run/user/1000`. If your uid isn't 1000, `install.sh` warns; adjust those paths in the settings.
 
 ## Testing
