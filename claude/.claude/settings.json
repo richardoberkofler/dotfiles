@@ -181,7 +181,8 @@
         "~/.local/bin",
         "~/.local/share/uv/python",
         "~/.local/share/mise/dotnet-root",
-        "~/.nuget/NuGet"
+        "~/.nuget/NuGet",
+        "~/.claude/projects/*/*/tool-results"
       ],
       "allowWrite": [
         "~/.cache/uv",
