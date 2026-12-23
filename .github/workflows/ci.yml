@@ -35,6 +35,9 @@ jobs:
           tmux -L ci -f /dev/null start-server \; source-file -n tmux/.config/tmux/tmux.conf \; kill-server
           jq empty claude/.claude/settings.json
 
+      - name: Parts selection and git identity
+        run: bash .github/ci/test-select.sh
+
       - name: stow dry run
         run: stow -n -v -t "$HOME" atuin claude git lazygit starship tmux vscode zshrc
 
@@ -67,3 +70,33 @@ jobs:
 
       - name: Check the result
         run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-install.sh
+
+      - name: Deselect parts on the same machine
+        run: |
+          sudo -u ubuntu -H env CI=true DOTFILES_PARTS="zshrc git" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+          sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-parts.sh
+
+  # A machine that only gets some parts: the others' tools must not be installed
+  install-ubuntu-parts:
+    runs-on: ubuntu-latest
+    container: ubuntu:26.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Prepare a fresh machine
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y sudo git ca-certificates curl
+          echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ubuntu
+
+      - uses: actions/checkout@v7
+
+      - name: Run install.sh
+        run: |
+          cp -r "$GITHUB_WORKSPACE" /home/ubuntu/dotfiles
+          chown -R ubuntu: /home/ubuntu/dotfiles
+          sudo -u ubuntu -H env CI=true DOTFILES_PARTS="zshrc git" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+
+      - name: Check the result
+        run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-parts.sh --fresh

@@ -25,9 +25,17 @@ ssh -T git@github.com       # should greet you by username
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/richardoberkofler/dotfiles/main/install.sh)"
 ```
 
-It clones the repo to `~/dotfiles`, installs the packages for your distro (`setup/`), makes zsh the default shell, and links every config into `$HOME`. Then open a new terminal, and in tmux press prefix + `I` once to install its plugins.
+It clones the repo to `~/dotfiles`, asks what this machine should get, installs the packages for your distro (`setup/`), makes zsh the default shell, and links the configs into `$HOME`. Then open a new terminal, and in tmux press prefix + `I` once to install its plugins.
 
 Rerunning `~/dotfiles/install.sh` is safe: it pulls, installs whatever is missing, and relinks. `--no-pull` skips the pull.
+
+### Choosing parts
+
+On the first run the installer asks about each part: `zshrc`, `git`, `tmux`, `starship`, `atuin`, `lazygit`, `vscode` and `claude`. Leaving one out skips its config and its tools. Without `claude`, for example, there is no Claude Code, Bun, ccusage or sandbox packages. A few general tools (ripgrep, bat, gh, uv, …) are always installed.
+
+The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything is installed.
+
+With the `git` part, it also asks whether this is a work or personal machine and writes the [machine-local git config](#machine-local-git-config).
 
 ## What's inside
 
@@ -53,7 +61,7 @@ Not linked: `windows_terminal/` lives on the Windows side, so copy it there by h
 
 ## Machine-local git config
 
-This repo is public, so it holds no work hosts, work email addresses or private IPs. Settings that belong to one machine go in `~/.config/git/local`, which git reads last if it exists and this repo ignores. Without it, git uses the public GitHub identity from the repo.
+This repo is public, so it holds no work hosts, work email addresses or private IPs. Settings that belong to one machine go in `~/.config/git/local`, which git reads last if it exists and this repo ignores. The installer writes it if there is none yet, and never changes an existing one. Without it, git uses the public GitHub identity from the repo.
 
 Every commit is signed, so each machine needs at least its signing key there:
 
@@ -116,5 +124,6 @@ A few consequences worth knowing:
 
 Every push runs [CI](.github/workflows/ci.yml):
 
-- **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks and a stow dry run.
-- **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin pins, starship config, and that no installer edited the repo.
+- **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks, tests of the [parts selection and git identity](.github/ci/test-select.sh), and a stow dry run.
+- **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin pins, starship config, and that no installer edited the repo. Then it reruns the installer with only some parts and checks that the rest is unlinked.
+- **install-ubuntu-parts**: installs only some parts on a fresh Ubuntu and checks that the other tools stay out.
