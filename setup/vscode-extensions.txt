@@ -1,0 +1,72 @@
+# VS Code extensions that install.sh adds where they're missing. It never uninstalls any.
+# wsl: also needed inside WSL, where VS Code then installs it when it connects.
+# windows: only installed on Windows.
+# Extensions that another one brings along (Pylance, C#, the Jupyter helpers, ...) aren't listed.
+
+# Look
+akamud.vscode-theme-onedark
+pkief.material-icon-theme
+aaron-bond.better-comments
+naumovs.color-highlight
+oderwat.indent-rainbow
+usernamehw.errorlens
+
+# Projects, files and secrets
+alefragnani.project-manager
+1password.op-vscode
+christian-kohler.path-intellisense wsl
+editorconfig.editorconfig wsl
+gruntfuggly.todo-tree wsl
+tomrijndorp.find-it-faster wsl
+streetsidesoftware.code-spell-checker wsl
+
+# Remote
+ms-vscode-remote.remote-containers
+ms-vscode-remote.remote-ssh
+ms-vscode-remote.remote-wsl windows
+ms-azuretools.vscode-containers wsl
+
+# Claude Code: only with the claude part
+anthropic.claude-code wsl
+
+# Git
+eamodio.gitlens wsl
+mhutchie.git-graph wsl
+codezombiech.gitignore wsl
+chaitanyashahare.lazygit wsl
+github.vscode-github-actions wsl
+github.vscode-pull-request-github wsl
+gitlab.gitlab-workflow wsl
+
+# Python
+ms-python.python wsl
+ms-python.black-formatter wsl
+charliermarsh.ruff wsl
+njpwerner.autodocstring wsl
+ms-toolsai.jupyter wsl
+ms-toolsai.datawrangler wsl
+
+# C#
+ms-dotnettools.csdevkit wsl
+
+# Data and databases
+mechatroner.rainbow-csv
+qwtel.sqlite-viewer wsl
+mtxr.sqltools wsl
+mtxr.sqltools-driver-mssql wsl
+mtxr.sqltools-driver-pg wsl
+mtxr.sqltools-driver-sqlite wsl
+ms-vscode.hexeditor
+
+# Config, docs and diagrams
+esbenp.prettier-vscode wsl
+redhat.vscode-yaml wsl
+tamasfe.even-better-toml wsl
+ms-vscode.powershell windows
+yzhang.markdown-all-in-one
+davidanson.vscode-markdownlint wsl
+james-yu.latex-workshop wsl
+jebbs.plantuml wsl
+mermaidchart.vscode-mermaid-chart
+hediet.vscode-drawio
+pomdtr.excalidraw-editor

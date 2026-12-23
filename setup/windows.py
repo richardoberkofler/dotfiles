@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Merge the repo's Windows Terminal and VS Code settings into the ones on Windows.
 
-Usage: windows.py <repo> <LocalAppData> <Roaming AppData>   (as Linux paths)
+Usage: windows.py <repo> <LocalAppData> <Roaming AppData> <VS Code extensions for WSL>
+(folders as Linux paths)
 
 Merges instead of copying: the apps rewrite these files themselves, and they hold values that
 belong to the machine. Only the settings in the repo are changed; everything else stays.
@@ -89,7 +90,7 @@ def update(path, repo, merger):
 
 
 def main():
-    repo, local, roaming = map(Path, sys.argv[1:])
+    repo, local, roaming = map(Path, sys.argv[1:4])
 
     terminal = load(repo / "windows_terminal/settings.json")
     found = [local / d / "settings.json" for d in TERMINAL_DIRS]
@@ -99,14 +100,16 @@ def main():
     if not found:
         print("No Windows Terminal settings found. Open Windows Terminal once, then rerun install.sh.")
 
-    vscode_source = repo / "vscode/.config/Code/User/settings.json"
+    vscode = load(repo / "vscode/.config/Code/User/settings.json")
+    # VS Code installs these in WSL when it connects, if they are installed on Windows
+    vscode["remote.defaultExtensionsIfInstalledLocally"] = sys.argv[4].split()
     code = roaming / "Code"
     target = code / "User/settings.json"
     if target.is_file():
-        update(target, load(vscode_source), merge)
+        update(target, vscode, merge)
     elif code.is_dir():
         target.parent.mkdir(exist_ok=True)
-        target.write_bytes(vscode_source.read_bytes())
+        target.write_text(json.dumps(vscode, indent=4, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"Created {target}")
     else:
         print("VS Code not found on Windows. Open it once, then rerun install.sh.")

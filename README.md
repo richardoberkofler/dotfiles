@@ -120,6 +120,10 @@ Under WSL, the `1password` part makes git connect with Windows' `ssh.exe` and si
 
 A new repo without a remote counts as work, so add the GitHub remote before the first commit.
 
+## VS Code extensions
+
+`install.sh` installs the extensions in `setup/vscode-extensions.txt` that are missing, on native Linux with the `vscode` part and on Windows with the `windows` part. VS Code itself must be installed already. Under WSL, VS Code adds the ones marked `wsl` inside the distro when it connects. Extensions you install yourself stay; nothing is uninstalled.
+
 ## Projects and sessions
 
 Each project gets its own tmux session:
