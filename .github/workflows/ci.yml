@@ -62,5 +62,8 @@ jobs:
           chown -R ubuntu: /home/ubuntu/dotfiles
           sudo -u ubuntu -H env CI=true bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
 
+      - name: Run install.sh again
+        run: sudo -u ubuntu -H env CI=true bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+
       - name: Check the result
         run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-install.sh
