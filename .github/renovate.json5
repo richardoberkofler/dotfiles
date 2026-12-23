@@ -42,7 +42,7 @@
       managerFilePatterns: ["setup/plugins.sh"],
       matchStrings: ["TPM_PIN=(?<currentDigest>[0-9a-f]{40})"],
       depNameTemplate: "tmux-plugins/tpm",
-      packageNameTemplate: "https://github.com/{{{depName}}}",
+      packageNameTemplate: "https://github.com/tmux-plugins/tpm",
       currentValueTemplate: "master",
       datasourceTemplate: "git-refs",
     },
