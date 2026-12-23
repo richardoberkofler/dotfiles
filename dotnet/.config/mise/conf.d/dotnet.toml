@@ -1,6 +1,7 @@
 # .NET 10 is the long-term support release. SDKs install side by side, so a project that pins
 # another one in global.json only needs `mise install dotnet@<version>`.
 [tools]
+# renovate: datasource=dotnet-version depName=dotnet-sdk
 dotnet = "10.0.405"
 
 [env]

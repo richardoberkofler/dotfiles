@@ -1,2 +1,3 @@
 [tools]
+# renovate: datasource=github-releases depName=starship/starship
 starship = "1.28.1"

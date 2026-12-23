@@ -1,2 +1,3 @@
 [tools]
+# renovate: datasource=github-releases depName=atuinsh/atuin
 atuin = "18.29.0"

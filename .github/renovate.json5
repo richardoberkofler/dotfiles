@@ -1,0 +1,97 @@
+// Renovate opens pull requests when a pinned version is out of date. Nothing merges by itself.
+// It finds GitHub Actions on its own; the custom managers cover the other pins.
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended", "schedule:monthly"],
+
+  // Give a bad or hijacked release a week to be noticed
+  minimumReleaseAge: "7 days",
+
+  // It doesn't know the tools we install with mise, so the first custom manager handles them
+  mise: { enabled: false },
+
+  customManagers: [
+    {
+      customType: "regex",
+      description: "mise tools, with a comment above each that says where its releases are",
+      managerFilePatterns: ["**/.config/mise/**/*.toml"],
+      matchStrings: ["# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[\\w-]+ = \"(?<currentValue>[^\"]+)\""],
+      extractVersionTemplate: "^v?(?<version>.+)$",
+    },
+    {
+      customType: "regex",
+      description: "zsh plugins, pinned to a commit",
+      managerFilePatterns: ["zshrc/.zshrc"],
+      matchStrings: ["ver'(?<currentDigest>[0-9a-f]{40})'\\s+(?:zinit light )?(?<depName>[\\w.-]+/[\\w.-]+)"],
+      packageNameTemplate: "https://github.com/{{{depName}}}",
+      currentValueTemplate: "master",
+      datasourceTemplate: "git-refs",
+    },
+    {
+      customType: "regex",
+      description: "zinit, pinned to a commit",
+      managerFilePatterns: ["zshrc/.zshrc"],
+      matchStrings: ["git clone https://github\\.com/(?<depName>zdharma-continuum/zinit) .*\\s+git .* checkout -q (?<currentDigest>[0-9a-f]{40})"],
+      packageNameTemplate: "https://github.com/{{{depName}}}",
+      currentValueTemplate: "main",
+      datasourceTemplate: "git-refs",
+    },
+    {
+      customType: "regex",
+      description: "TPM, pinned to a commit",
+      managerFilePatterns: ["setup/common.sh"],
+      matchStrings: ["git clone https://github\\.com/(?<depName>tmux-plugins/tpm) .*\\s+git .* checkout -q (?<currentDigest>[0-9a-f]{40})"],
+      packageNameTemplate: "https://github.com/{{{depName}}}",
+      currentValueTemplate: "master",
+      datasourceTemplate: "git-refs",
+    },
+    {
+      customType: "regex",
+      description: "tmux plugins, pinned to a tag",
+      managerFilePatterns: ["tmux/.config/tmux/tmux.conf"],
+      matchStrings: ["@plugin \"(?<depName>[\\w.-]+/[\\w.-]+)#(?<currentValue>v[^\"]+)\""],
+      datasourceTemplate: "github-tags",
+    },
+    {
+      customType: "regex",
+      description: "mise itself",
+      managerFilePatterns: ["setup/mise.sh"],
+      matchStrings: ["MISE_PIN=(?<currentValue>\\S+)"],
+      depNameTemplate: "jdx/mise",
+      datasourceTemplate: "github-releases",
+      extractVersionTemplate: "^v(?<version>.+)$",
+    },
+    {
+      customType: "regex",
+      description: "ccusage",
+      managerFilePatterns: ["setup/common.sh"],
+      matchStrings: ["add -g (?<depName>ccusage)@(?<currentValue>[\\d.]+)"],
+      datasourceTemplate: "npm",
+    },
+    {
+      customType: "regex",
+      description: "Nerd Font on Ubuntu",
+      managerFilePatterns: ["setup/ubuntu.sh"],
+      matchStrings: ["github\\.com/(?<depName>ryanoasis/nerd-fonts)/releases/download/(?<currentValue>v[\\d.]+)/"],
+      datasourceTemplate: "github-releases",
+    },
+  ],
+
+  packageRules: [
+    {
+      description: "One pull request a month for everything except major versions",
+      matchUpdateTypes: ["minor", "patch", "digest"],
+      groupName: "pinned tools",
+    },
+    {
+      description: "Commits have no release date, so there is no age to check",
+      matchDatasources: ["git-refs"],
+      minimumReleaseAge: null,
+    },
+    {
+      description: "Stay on the long-term support release",
+      matchDepNames: ["dotnet-sdk"],
+      allowedVersions: "<11",
+    },
+  ],
+}
