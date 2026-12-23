@@ -25,7 +25,7 @@ echo "[*] Default shell is zsh"
 [[ $(getent passwd "$(id -un)" | cut -d: -f7) == */zsh ]] || fail "default shell is not zsh"
 
 echo "[*] Configs are stowed from the repo"
-for f in .zshrc .config/git/config .config/git/ignore .config/git/github .config/atuin/config.toml \
+for f in .zshrc .zshenv .config/git/config .config/git/ignore .config/git/github .config/atuin/config.toml \
   .config/lazygit/config.yml .config/starship.toml .config/tmux/tmux.conf \
   .config/Code/User/settings.json .claude/settings.json .claude/CLAUDE.md \
   .config/mise/config.toml .config/mise/conf.d/{atuin,dotnet,lazygit,starship}.toml; do
@@ -57,6 +57,12 @@ jq -r '.sandbox.filesystem | (.allowRead + .allowWrite)[]' "$HOME/.claude/settin
   [[ -d ${dir/#\~/$HOME} ]] || fail "$dir is missing, so its sandbox entry has no effect"
 done
 [[ -f $HOME/.nuget/NuGet/NuGet.Config ]] || fail "NuGet.Config is missing"
+
+echo "[*] Shell start doesn't rebuild the completion dump"
+dump=$(stat -c %Y.%i "$HOME/.zcompdump")
+sleep 1
+zsh -i -c exit
+[[ $(stat -c %Y.%i "$HOME/.zcompdump") == "$dump" ]] || fail ".zcompdump was rebuilt"
 
 echo "[*] starship accepts its config (an older starship warns on unknown modules)"
 warnings=$(starship prompt 2>&1 >/dev/null)

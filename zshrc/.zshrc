@@ -48,7 +48,6 @@ zinit light zsh-users/zsh-completions
 autoload -Uz compinit && compinit -d ~/.zcompdump
 
 zinit wait lucid for \
-  ver'35df458f7d9478fa88c74af762dcd296cdfd485d' joshskidmore/zsh-fzf-history-search \
   ver'24105b15714bfec37989ed5c5b6e60f572253019' Aloxaf/fzf-tab
 
 # --- Completion Styles & FZF-Tab ---
@@ -138,13 +137,16 @@ if [[ -z $CLAUDECODE ]]; then
 fi
 
 # --- Atuin (better shell history) ---
-function _atuin_precmd() {
-  if command -v atuin &>/dev/null; then
+if (( $+commands[atuin] )); then
+  function _atuin_precmd() {
     eval "$(atuin init zsh)"
     unset -f _atuin_precmd
-  fi
-}
-precmd_functions+=(_atuin_precmd)
+  }
+  precmd_functions+=(_atuin_precmd)
+else
+  # Ctrl+R with fzf. Not next to atuin: it loads later and would take over the key.
+  zinit wait lucid for ver'35df458f7d9478fa88c74af762dcd296cdfd485d' joshskidmore/zsh-fzf-history-search
+fi
 
 # --- direnv (per-directory environments, e.g. Python venvs) ---
 # A folder's .envrc only runs after `direnv allow`, unlike auto-sourcing
