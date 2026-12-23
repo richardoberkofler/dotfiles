@@ -137,7 +137,7 @@ Everything that runs on every shell start is pinned, so updates are deliberate:
 
 ## Claude Code
 
-`claude/.claude/settings.json` runs Claude's shell commands in a sandbox: writes stay in the working directory, network goes to an allowlist of domains, and credential files and session sockets are hidden. git, gh and glab need SSH keys, signing and their logins, so they run outside the sandbox when called on their own and are governed by permission rules instead: reads are allowed, commits and pushes ask, force-pushes are denied. `claude/.claude/CLAUDE.md` tells Claude how to work within this.
+`claude/.claude/settings.json` runs Claude's shell commands in a sandbox: writes stay in the working directory, network goes to an allowlist of domains, and credential files and session sockets are hidden. gh, glab and the git commands that need SSH keys or signing (`commit`, `push`, `fetch`, `pull`, `ls-remote`) run outside the sandbox when called on their own and are governed by permission rules instead: reads are allowed, commits and pushes ask, force-pushes are denied. A repo's commit hooks therefore run outside the sandbox too. `claude/.claude/CLAUDE.md` tells Claude how to work within this.
 
 A few consequences worth knowing:
 

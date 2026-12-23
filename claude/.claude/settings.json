@@ -150,6 +150,7 @@
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": false,
     "excludedCommands": [
+      "git commit *",
       "git push *",
       "git fetch *",
       "git pull *",
