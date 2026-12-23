@@ -22,8 +22,10 @@ elif [ -z "${CI:-}" ]; then
   echo "[*] Cloning dotfiles..."
   if [ ! -d "$DOTFILES_DIR" ]; then
     # `ssh -T` exits 1 even on success, so check GitHub's greeting instead
-    ssh_greeting=$(ssh -o BatchMode=yes -T git@github.com 2>&1 || true)
-    if [[ $ssh_greeting != *"successfully authenticated"* ]]; then
+    github_access() { [[ $("$1" -o BatchMode=yes -T git@github.com 2>&1 </dev/null) == *"successfully authenticated"* ]]; }
+    if [ -n "${WSL_DISTRO_NAME:-}" ] && github_access ssh.exe; then
+      export GIT_SSH_COMMAND=ssh.exe # the key is in 1Password on Windows
+    elif ! github_access ssh; then
       echo "No SSH access to GitHub. Set up an SSH key first (see README), then rerun." >&2
       exit 1
     fi
@@ -95,6 +97,9 @@ if has_part claude; then mkdir -p "$HOME/.claude"; fi
 
 # A real directory, so that each part links its own tool list into it
 mkdir -p "$HOME/.config/mise/conf.d"
+
+# Real directories, so that only the files in them are linked
+if has_part 1password; then mkdir -p "$HOME/.config/git" "$HOME/.local/bin"; fi
 
 # Installers (atuin, uv, ...) may create regular files that block stow; back them up
 for pkg in "${STOW_PACKAGES[@]}"; do

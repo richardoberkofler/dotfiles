@@ -19,6 +19,8 @@ cat ~/.ssh/id_ed25519.pub   # add at https://github.com/settings/keys
 ssh -T git@github.com       # should greet you by username
 ```
 
+Under WSL, keep the keys in 1Password on Windows instead. Turn on its SSH agent (Settings > Developer), add the public key to GitHub, and check in WSL with `ssh.exe -T git@github.com`. That first run also asks you to trust GitHub's host key.
+
 **3. Run the installer**
 
 ```bash
@@ -33,7 +35,7 @@ Rerunning `~/dotfiles/install.sh` is safe: it pulls, installs whatever is missin
 
 On the first run the installer asks about each part: `zshrc`, `git`, `tmux`, `starship`, `atuin`, `lazygit`, `vscode`, `claude` and `dotnet`. Leaving one out skips its config and its tools. Without `claude`, for example, there is no Claude Code, Bun, ccusage or sandbox packages. A few general tools (ripgrep, bat, gh, glab, uv, …) are always installed.
 
-The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. Tools that mise installed drop off `PATH` in new shells. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything except the `windows` part is installed.
+The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. Tools that mise installed drop off `PATH` in new shells. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything except the `windows` and `1password` parts is installed.
 
 With the `git` part, it also asks whether this is a work or personal machine and writes the [machine-local git config](#machine-local-git-config).
 
@@ -50,13 +52,14 @@ Each top-level folder is a stow package whose contents mirror `$HOME`:
 | `mise` | versions of the tools every machine gets (always linked) |
 | `dotnet` | version of the .NET SDK |
 | `vscode` | VS Code user settings (Linux; under WSL, VS Code reads its settings on Windows: use the `windows` part) |
+| `1password` | git over SSH and commit signing with 1Password on Windows (WSL only) |
 | `claude` | Claude Code settings and the global `CLAUDE.md` |
 
 Not linked: `windows_terminal/` is merged into the settings on Windows, see below.
 
 ## The Windows side of WSL
 
-Under WSL the installer offers one more part, `windows`. It has to be chosen: it's off when the installer runs without questions. On every run it:
+Under WSL the installer also offers the `windows` part. It has to be chosen: it's off when the installer runs without questions. On every run it:
 
 - merges `windows_terminal/settings.json` into Windows Terminal's settings and the VS Code settings from `vscode/` into VS Code's on Windows. Settings in the repo win, everything else there stays, such as your own profiles or interpreter paths. A dated `.bak` is kept whenever a file changes. Comments in these files are lost, but the `.bak` has them.
 - creates `.wslconfig` if you name a folder such as `D:\WSL`, so new distros and the swap file go there. An existing `.wslconfig` is never changed. Distros you already have stay where they are.
@@ -106,6 +109,8 @@ A work machine uses the work profile, except in repos with a GitHub remote:
 	signingkey = ~/.ssh/personal.pub
 ```
 
+Under WSL, the `1password` part makes git connect with Windows' `ssh.exe` and sign with 1Password, and the installer lets you pick the signing keys from the ones in 1Password. Set per-host SSH options in `%USERPROFILE%\.ssh\config` on Windows, not in WSL.
+
 A new repo without a remote counts as work, so add the GitHub remote before the first commit.
 
 ## Pinned tools
@@ -132,7 +137,7 @@ Everything that runs on every shell start is pinned, so updates are deliberate:
 
 ## Claude Code
 
-`claude/.claude/settings.json` runs Claude's shell commands in a sandbox: writes stay in the working directory, network goes to an allowlist of domains, and credential files and session sockets are hidden. git, gh and glab need SSH keys, signing and their logins, so they run outside the sandbox when called on their own and are governed by permission rules instead: reads are allowed, commits and pushes ask, force-pushes are denied. `claude/.claude/CLAUDE.md` tells Claude how to work within this.
+`claude/.claude/settings.json` runs Claude's shell commands in a sandbox: writes stay in the working directory, network goes to an allowlist of domains, and credential files and session sockets are hidden. gh, glab and the git commands that need SSH keys or signing (`commit`, `merge`, `rebase`, `cherry-pick`, `revert`, `am`, `push`, `fetch`, `pull`, `ls-remote`) run outside the sandbox when called on their own and are governed by permission rules instead: reads are allowed, commits and pushes ask, force-pushes are denied. A repo's git hooks, and commands given to `git rebase --exec`, therefore run outside the sandbox too. `claude/.claude/CLAUDE.md` tells Claude how to work within this.
 
 A few consequences worth knowing:
 

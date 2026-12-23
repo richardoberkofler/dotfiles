@@ -150,6 +150,12 @@
     "autoAllowBashIfSandboxed": true,
     "allowUnsandboxedCommands": false,
     "excludedCommands": [
+      "git commit *",
+      "git merge *",
+      "git rebase *",
+      "git cherry-pick *",
+      "git revert *",
+      "git am *",
       "git push *",
       "git fetch *",
       "git pull *",

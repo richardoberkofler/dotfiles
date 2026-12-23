@@ -1,0 +1,12 @@
+#!/bin/bash
+# git's SSH signing program under WSL: signs with the key in 1Password on Windows.
+# git also calls it to verify signatures, which needs no private key: ssh-keygen does that.
+[[ " $* " == *" -Y sign "* ]] || exec ssh-keygen "$@"
+
+signer=$(command -v op-ssh-sign-wsl.exe)
+if [ -z "$signer" ]; then
+  # Not on the Windows PATH. The [e] makes bash list the folder: Linux can't always look up
+  # app aliases like this one by name.
+  for signer in "${WINDOWS_USERS:-/mnt/c/Users}"/*/AppData/Local/Microsoft/WindowsApps/op-ssh-sign-wsl.ex[e]; do break; done
+fi
+exec "$signer" "$@"

@@ -74,6 +74,10 @@
 [includeIf "hasconfig:remote.*.url:https://github.com/**"]
 	path = github
 
+# Only on WSL machines with the 1password part; skipped when missing
+[include]
+	path = 1password
+
 # Machine-local settings (work identity, work hosts), untracked; skipped when missing.
 # Must stay last: it overrides everything above, the GitHub includeIf blocks too.
 [include]
