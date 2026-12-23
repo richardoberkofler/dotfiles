@@ -1,12 +1,11 @@
 #! /bin/bash
 # Installs the VS Code extensions in setup/vscode-extensions.txt. Sourced by install.sh.
 
-# vscode_extensions [mark]: the extensions for this machine, or only those marked `wsl` or `windows`
+# vscode_extensions [mark]: all extensions, or only those marked `wsl` or `windows`
 vscode_extensions() {
   local id mark
   while read -r id mark; do
     [[ -z $id || $id == \#* ]] && continue
-    [[ $id == anthropic.* ]] && ! has_part claude && continue
     [[ -n ${1:-} && $mark != "$1" ]] && continue
     echo "$id"
   done < setup/vscode-extensions.txt

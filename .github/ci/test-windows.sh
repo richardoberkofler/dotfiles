@@ -32,7 +32,7 @@ chmod +x "$root"/bin/*
 win="$FAKE_C/Users/me"
 terminal="$win/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState"
 code="$win/AppData/Roaming/Code"
-run() { (cd "$repo" && bash -c 'set -euo pipefail; source setup/vscode.sh; source setup/windows.sh; has_part() { [ "$1" != "${WITHOUT:-}" ]; }; "$@"' _ "$@"); }
+run() { (cd "$repo" && bash -c 'set -euo pipefail; source setup/vscode.sh; source setup/windows.sh; "$@"' _ "$@"); }
 q() { python3 -c 'import json,sys; d=json.load(open(sys.argv[1],encoding="utf-8")); print(eval(sys.argv[2]))' "$1" "$2"; }
 
 echo "[*] Nothing installed on Windows yet"
@@ -82,11 +82,10 @@ for bin in "$FAKE_C/Program Files" "$win/AppData/Local/Programs"; do
   mkdir -p "$bin/Microsoft VS Code/bin"
   touch "$bin/Microsoft VS Code/bin/code.cmd"
   rm -f "$HOME/code-calls"
-  WITHOUT=claude run setup_windows_side >/dev/null
+  run setup_windows_side >/dev/null
   calls=$(cat "$HOME/code-calls")
   [[ $calls == *"--install-extension ms-python.python"* ]] || fail "missing extensions weren't installed: $calls"
   [[ $calls != *editorconfig* ]] || fail "an installed extension was installed again"
-  [[ $calls != *anthropic* ]] || fail "the Claude extension was installed without the claude part"
 done
 
 echo "[*] Broken settings are left alone"

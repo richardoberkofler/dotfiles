@@ -12,7 +12,6 @@ oderwat.indent-rainbow
 usernamehw.errorlens
 
 # Projects, files and secrets
-alefragnani.project-manager
 1password.op-vscode
 christian-kohler.path-intellisense wsl
 editorconfig.editorconfig wsl
@@ -25,9 +24,6 @@ ms-vscode-remote.remote-containers
 ms-vscode-remote.remote-ssh
 ms-vscode-remote.remote-wsl windows
 ms-azuretools.vscode-containers wsl
-
-# Claude Code: only with the claude part
-anthropic.claude-code wsl
 
 # Git
 eamodio.gitlens wsl
