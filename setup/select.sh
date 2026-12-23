@@ -56,7 +56,7 @@ save_selection() {
   local part
   mkdir -p "$(dirname "$SELECTION_FILE")"
   {
-    echo "# Parts of the dotfiles on this machine. Change them here or with: install.sh --configure"
+    echo "# Parts of the dotfiles on this machine. Change them here or with: dotfiles configure"
     for part in "${PARTS[@]}"; do echo "$part=${SELECTED[$part]}"; done
   } > "$SELECTION_FILE"
 }

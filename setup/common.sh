@@ -19,22 +19,9 @@ if has_part claude && ! command -v bun >/dev/null 2>&1 && [ ! -x "$HOME/.bun/bin
     curl -fsSL https://bun.sh/install | SHELL=/bin/sh bash
 fi
 
-# ccusage: the status line in claude/.claude/settings.json runs ~/.bun/bin/ccusage.
-# Pinned like the shell plugins; to update, change the version and rerun.
-if has_part claude && [ ! -x "$HOME/.bun/bin/ccusage" ]; then
-    "$HOME/.bun/bin/bun" add -g ccusage@20.1.2
-fi
-
 # tealdeer (tldr) needs its page cache downloaded once
 if command -v tldr >/dev/null 2>&1; then
     tldr --update
-fi
-
-# tmux plugin manager; tmux.conf runs it from here. Install the plugins with prefix + I.
-# Pinned to a commit, like the zsh plugins in zshrc/.zshrc
-if has_part tmux && [ ! -d "$HOME/.tmux/plugins/tpm" ]; then
-    git clone https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
-    git -C "$HOME/.tmux/plugins/tpm" checkout -q e261deb1b47614eed3400089ce7197dc68acc4eb
 fi
 
 if has_part zshrc; then

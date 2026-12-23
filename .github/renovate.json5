@@ -39,8 +39,9 @@
     {
       customType: "regex",
       description: "TPM, pinned to a commit",
-      managerFilePatterns: ["setup/common.sh"],
-      matchStrings: ["git clone https://github\\.com/(?<depName>tmux-plugins/tpm) .*\\s+git .* checkout -q (?<currentDigest>[0-9a-f]{40})"],
+      managerFilePatterns: ["setup/plugins.sh"],
+      matchStrings: ["TPM_PIN=(?<currentDigest>[0-9a-f]{40})"],
+      depNameTemplate: "tmux-plugins/tpm",
       packageNameTemplate: "https://github.com/{{{depName}}}",
       currentValueTemplate: "master",
       datasourceTemplate: "git-refs",
@@ -64,8 +65,9 @@
     {
       customType: "regex",
       description: "ccusage",
-      managerFilePatterns: ["setup/common.sh"],
-      matchStrings: ["add -g (?<depName>ccusage)@(?<currentValue>[\\d.]+)"],
+      managerFilePatterns: ["setup/plugins.sh"],
+      matchStrings: ["CCUSAGE_PIN=(?<currentValue>[\\d.]+)"],
+      depNameTemplate: "ccusage",
       datasourceTemplate: "npm",
     },
     {

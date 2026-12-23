@@ -71,6 +71,13 @@ warnings=$(starship prompt 2>&1 >/dev/null)
 echo "[*] Claude Code status line runs"
 "$HOME/.bun/bin/bun" "$HOME/.bun/bin/ccusage" --version
 
+echo "[*] dotfiles doctor finds the configs, tools and plugins in order"
+# CI has no SSH or signing key, so only these two sections can be clean
+report=$(dotfiles doctor || true)
+problems=$(sed -n '/^Configs/,/^Shell/p' <<<"$report" | grep -A1 FAIL || true)
+grep -q 'ok .*plugins are at their pinned' <<<"$report" || fail "doctor didn't check the plugins:"$'\n'"$report"
+[[ -z $problems ]] || fail "doctor found:"$'\n'"$problems"
+
 echo "[*] zinit and its plugins are at their pinned commits"
 for d in "$HOME/.zinit/bin" "$HOME"/.zinit/plugins/*/; do
   [[ -d $d/.git ]] || continue
@@ -78,9 +85,8 @@ for d in "$HOME/.zinit/bin" "$HOME"/.zinit/plugins/*/; do
   grep -q "$head" "$HOME/.zshrc" || fail "$d is at $head, which .zshrc doesn't pin"
 done
 
-echo "[*] tmux plugins install at their pinned tags"
+echo "[*] tmux finds its plugins at their pinned tags"
 tmux new-session -d -s ci
-"$HOME/.tmux/plugins/tpm/bin/install_plugins"
 plugin_dir=$(tmux show-environment -g TMUX_PLUGIN_MANAGER_PATH | cut -d= -f2)
 tmux kill-server
 grep -oP '@plugin "\K[^"#]+#[^"]+' "$HOME/.config/tmux/tmux.conf" | while IFS='#' read -r repo tag; do

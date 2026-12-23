@@ -74,8 +74,8 @@ source setup/common.sh
 echo "[*] Stowing dotfiles ..."
 
 # windows_terminal/ isn't stowed: setup/windows.sh merges it into the settings on Windows.
-# mise is always linked: it lists the tools every machine gets.
-STOW_PACKAGES=(mise)
+# Always linked: mise lists the tools every machine gets, dotfiles is the `dotfiles` command.
+STOW_PACKAGES=(mise dotfiles)
 for part in "${PARTS[@]}"; do
   if [ "$part" = windows ]; then continue; fi # not linked: see setup/windows.sh
   if has_part "$part"; then
@@ -84,7 +84,7 @@ for part in "${PARTS[@]}"; do
   fi
   # Not selected: remove its links, but leave installed programs alone
   stow -D "$part"
-  leftovers=$(git ls-files --others -- "$part")
+  leftovers=$(git ls-files --others --directory -- "$part")
   if [ -n "$leftovers" ]; then
     echo "Apps wrote these files into $DOTFILES_DIR through old links; move or delete them:"
     echo "$leftovers"
@@ -99,7 +99,9 @@ if has_part claude; then mkdir -p "$HOME/.claude"; fi
 mkdir -p "$HOME/.config/mise/conf.d"
 
 # Real directories, so that only the files in them are linked
-if has_part 1password; then mkdir -p "$HOME/.config/git" "$HOME/.local/bin"; fi
+mkdir -p "$HOME/.local/bin"
+if has_part 1password; then mkdir -p "$HOME/.config/git"; fi
+if has_part tmux; then mkdir -p "$HOME/.config/tmux"; fi
 
 # Installers (atuin, uv, ...) may create regular files that block stow; back them up
 for pkg in "${STOW_PACKAGES[@]}"; do
@@ -117,6 +119,8 @@ done
 stow -R "${STOW_PACKAGES[@]}"
 
 source setup/mise.sh
+source setup/plugins.sh
+update_plugins
 if has_part claude; then source setup/claude-sandbox.sh; fi
 
 if has_part windows; then setup_windows_side; fi
