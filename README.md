@@ -33,7 +33,7 @@ Rerunning `~/dotfiles/install.sh` is safe: it pulls, installs whatever is missin
 
 On the first run the installer asks about each part: `zshrc`, `git`, `tmux`, `starship`, `atuin`, `lazygit`, `vscode`, `claude` and `dotnet`. Leaving one out skips its config and its tools. Without `claude`, for example, there is no Claude Code, Bun, ccusage or sandbox packages. A few general tools (ripgrep, bat, gh, glab, uv, …) are always installed.
 
-The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. Tools that mise installed drop off `PATH` in new shells. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything is installed.
+The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. Tools that mise installed drop off `PATH` in new shells. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything except the `windows` part is installed.
 
 With the `git` part, it also asks whether this is a work or personal machine and writes the [machine-local git config](#machine-local-git-config).
 
@@ -49,10 +49,19 @@ Each top-level folder is a stow package whose contents mirror `$HOME`:
 | `atuin`, `lazygit`, `starship` | those tools |
 | `mise` | versions of the tools every machine gets (always linked) |
 | `dotnet` | version of the .NET SDK |
-| `vscode` | VS Code user settings (Linux; under WSL, VS Code reads its settings on Windows) |
+| `vscode` | VS Code user settings (Linux; under WSL, VS Code reads its settings on Windows: use the `windows` part) |
 | `claude` | Claude Code settings and the global `CLAUDE.md` |
 
-Not linked: `windows_terminal/` lives on the Windows side, so copy it there by hand.
+Not linked: `windows_terminal/` is merged into the settings on Windows, see below.
+
+## The Windows side of WSL
+
+Under WSL the installer offers one more part, `windows`. It has to be chosen: it's off when the installer runs without questions. On every run it:
+
+- merges `windows_terminal/settings.json` into Windows Terminal's settings and the VS Code settings from `vscode/` into VS Code's on Windows. Settings in the repo win, everything else there stays, such as your own profiles or interpreter paths. A dated `.bak` is kept whenever a file changes. Comments in these files are lost, but the `.bak` has them.
+- creates `.wslconfig` if you name a folder such as `D:\WSL`, so new distros and the swap file go there. An existing `.wslconfig` is never changed. Distros you already have stay where they are.
+
+To change a setting that's in the repo, change it there and rerun the installer, or the next run sets it back. The font, [JetBrainsMono Nerd Font](https://github.com/ryanoasis/nerd-fonts/releases), has to be installed on Windows by hand.
 
 ## Everyday use
 
@@ -135,6 +144,6 @@ A few consequences worth knowing:
 
 Every push runs [CI](.github/workflows/ci.yml):
 
-- **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks, tests of the [parts selection and git identity](.github/ci/test-select.sh), and a stow dry run.
+- **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks, tests of the [parts selection and git identity](.github/ci/test-select.sh) and the [Windows side](.github/ci/test-windows.sh), and a stow dry run.
 - **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin and tool versions, a C# build, starship config, and that no installer edited the repo. Then it reruns the installer with only some parts and checks that the rest is unlinked.
 - **install-ubuntu-parts**: installs only some parts on a fresh Ubuntu and checks that the other tools stay out.
