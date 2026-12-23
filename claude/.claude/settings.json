@@ -173,6 +173,7 @@
         "api.nuget.org",
         "*.nuget.org"
       ],
+      "strictAllowlist": true,
       "allowAllUnixSockets": true
     },
     "filesystem": {
@@ -203,6 +204,9 @@
   },
   "feedbackDrafts": "off",
   "autoUpdatesChannel": "stable",
+  "plansDirectory": "./.claude/plans",
+  "autoMemoryEnabled": false,
   "theme": "dark-ansi",
+  "crossSessionInbound": "refuse",
   "disableDeepLinkRegistration": "disable"
 }
