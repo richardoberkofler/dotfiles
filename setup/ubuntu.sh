@@ -32,6 +32,7 @@ if has_part starship; then parts_packages+=(fontconfig); fi
 if has_part lazygit; then parts_packages+=(git-delta); fi
 # .NET needs ICU, and the runtime package's name changes with each Ubuntu release
 if has_part dotnet; then parts_packages+=(libicu-dev); fi
+if has_part windows; then parts_packages+=(python3); fi
 # Required by the Claude Code sandbox
 if has_part claude; then parts_packages+=(bubblewrap socat); fi
 

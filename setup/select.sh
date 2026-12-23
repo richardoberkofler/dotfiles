@@ -3,6 +3,8 @@
 # Sourced by install.sh. The answers stay on the machine, outside the repo.
 
 PARTS=(zshrc git tmux starship atuin lazygit vscode claude dotnet)
+# Only WSL has a Windows side
+if [ -n "${WSL_DISTRO_NAME:-}" ]; then PARTS+=(windows); fi
 SELECTION_FILE="$HOME/.config/dotfiles/parts"
 declare -A SELECTED=()
 
@@ -14,6 +16,7 @@ part_label() {
     atuin) echo "atuin shell history" ;;
     vscode) echo "VS Code settings for Linux" ;;
     claude) echo "Claude Code, with its sandbox and status line" ;;
+    windows) echo "Windows Terminal and VS Code settings on Windows, and .wslconfig" ;;
     dotnet) echo ".NET SDK, for C#" ;;
     *) echo "$1" ;;
   esac
@@ -59,7 +62,8 @@ save_selection() {
 
 # choose_parts <ask: true|false> <configure: true|false>
 # DOTFILES_PARTS="zshrc git" selects without asking. Otherwise asks for every part that has no
-# saved answer (all of them with --configure). If it can't ask, those parts are installed.
+# saved answer (all of them with --configure). If it can't ask, those parts are
+# installed, except for the Windows side: that changes files outside this distro.
 choose_parts() {
   local ask=$1 configure=$2 part default status
   load_selection
@@ -76,7 +80,11 @@ choose_parts() {
   fi
 
   if [ "$ask" = false ]; then
-    for part in "${PARTS[@]}"; do SELECTED[$part]=${SELECTED[$part]:-yes}; done
+    for part in "${PARTS[@]}"; do
+      default=yes
+      if [ "$part" = windows ]; then default=no; fi
+      SELECTED[$part]=${SELECTED[$part]:-$default}
+    done
     return 0
   fi
 

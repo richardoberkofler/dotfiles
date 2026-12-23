@@ -22,6 +22,7 @@ if has_part git; then parts_packages+=(git-delta); fi
 if has_part tmux; then parts_packages+=(tmux fzf); fi
 if has_part lazygit; then parts_packages+=(git-delta); fi
 if has_part dotnet; then parts_packages+=(icu); fi
+if has_part windows; then parts_packages+=(python); fi
 # Required by the Claude Code sandbox
 if has_part claude; then parts_packages+=(bubblewrap socat); fi
 
