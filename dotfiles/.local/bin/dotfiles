@@ -83,6 +83,11 @@ check_shell() {
   echo "Shell"
   check "zsh is the default shell" 'chsh -s "$(command -v zsh)"' \
     grep -q '/zsh$' <(getent passwd "$(id -un)")
+  # atuin reads this file instead of the linked one, which drops our history_filter for secrets
+  if has_part atuin; then
+    check "atuin reads the config from this repo" "move ~/.atuin/config.toml away; keep the rest of ~/.atuin, it holds your history" \
+      test ! -e "$HOME/.atuin/config.toml"
+  fi
 }
 
 check_claude() {

@@ -138,11 +138,7 @@ fi
 
 # --- Atuin (better shell history) ---
 if (( $+commands[atuin] )); then
-  function _atuin_precmd() {
-    eval "$(atuin init zsh)"
-    unset -f _atuin_precmd
-  }
-  precmd_functions+=(_atuin_precmd)
+  eval "$(atuin init zsh)"
 else
   # Ctrl+R with fzf. Not next to atuin: it loads later and would take over the key.
   zinit wait lucid for ver'35df458f7d9478fa88c74af762dcd296cdfd485d' joshskidmore/zsh-fzf-history-search
