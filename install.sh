@@ -44,6 +44,7 @@ cd "$DOTFILES_DIR"
 
 # Ask first, so the rest runs unattended. Without a terminal, or in CI, nothing is asked.
 source setup/select.sh
+source setup/windows.sh
 ASK=false
 if [ -t 0 ] && [ -z "${CI:-}" ]; then ASK=true; fi
 choose_parts "$ASK" "$CONFIGURE"
@@ -53,6 +54,8 @@ if has_part git; then
   mkdir -p "$HOME/.config/git"
   if [ "$ASK" = true ]; then setup_git_identity; fi
 fi
+
+if has_part windows && [ "$ASK" = true ]; then ask_wsl_folder "$CONFIGURE"; fi
 
 # OS-specific setup
 if [ -f /etc/arch-release ]; then
@@ -68,10 +71,11 @@ source setup/common.sh
 
 echo "[*] Stowing dotfiles ..."
 
-# windows_terminal/ isn't stowed: its settings live on the Windows side.
+# windows_terminal/ isn't stowed: setup/windows.sh merges it into the settings on Windows.
 # mise is always linked: it lists the tools every machine gets.
 STOW_PACKAGES=(mise)
 for part in "${PARTS[@]}"; do
+  if [ "$part" = windows ]; then continue; fi # not linked: see setup/windows.sh
   if has_part "$part"; then
     STOW_PACKAGES+=("$part")
     continue
@@ -109,6 +113,8 @@ stow -R "${STOW_PACKAGES[@]}"
 
 source setup/mise.sh
 if has_part claude; then source setup/claude-sandbox.sh; fi
+
+if has_part windows; then setup_windows_side; fi
 
 # The Claude Code sandbox hides session sockets by fixed path (settings.json
 # can't expand variables); with another uid those rules would protect nothing.

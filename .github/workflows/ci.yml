@@ -38,6 +38,9 @@ jobs:
       - name: Parts selection and git identity
         run: bash .github/ci/test-select.sh
 
+      - name: Windows side of WSL, against a fake Windows profile
+        run: bash .github/ci/test-windows.sh
+
       - name: stow dry run
         run: stow -n -v -t "$HOME" atuin claude dotnet git lazygit mise starship tmux vscode zshrc
 
