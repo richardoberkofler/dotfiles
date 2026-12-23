@@ -1,0 +1,117 @@
+#!/bin/bash
+# Keeps this machine in line with the dotfiles repo.
+set -euo pipefail
+repo=$(dirname "$(realpath "$0")")/../../..
+cd "$repo"
+repo=$(pwd -P)
+
+usage() {
+  cat <<'EOF'
+Usage: dotfiles <command>
+  update     pull, install what's missing, move everything to its pinned version, relink
+  configure  the same, but first ask again which parts this machine gets
+  doctor     check this machine and say how to fix what's wrong; changes nothing
+EOF
+}
+
+problems=0
+ok() { echo "  ok    $*"; }
+bad() { echo "  FAIL  $1"; echo "        -> $2"; problems=$((problems + 1)); }
+note() { echo "  note  $*"; }
+# check <what> <how to fix it> <command...>
+check() { if "${@:3}" >/dev/null 2>&1 </dev/null; then ok "$1"; else bad "$1" "$2"; fi; }
+
+check_repo() {
+  local behind
+  echo "Repo ($repo)"
+  if [ -n "$(git status --porcelain)" ]; then note "uncommitted changes, see: git -C $repo status"; fi
+  if ! timeout 30 git fetch -q 2>/dev/null </dev/null; then
+    bad "can't fetch from GitHub" "check your SSH key; under WSL, unlock 1Password"
+    return
+  fi
+  behind=$(git rev-list --count 'HEAD..@{upstream}' 2>/dev/null || echo "?")
+  if [ "$behind" = 0 ]; then ok "up to date"; else bad "$behind commits behind" "dotfiles update"; fi
+}
+
+check_links() {
+  local package file missing
+  echo "Configs"
+  for package in mise dotfiles "${PARTS[@]}"; do
+    [ "$package" = windows ] && continue
+    case $package in mise | dotfiles) ;; *) has_part "$package" || continue ;; esac
+    missing=""
+    while read -r file; do
+      [ "$(realpath -m "$HOME/${file#"$package"/}")" = "$repo/$file" ] || missing+=" ~/${file#"$package"/}"
+    done < <(git ls-files -- "$package")
+    if [ -z "$missing" ]; then ok "$package"; else bad "$package: not linked:$missing" "dotfiles update"; fi
+  done
+}
+
+check_versions() {
+  local dir name ref old="" missing
+  echo "Tools and plugins"
+  check "mise is at its pinned version ($MISE_PIN)" "dotfiles update" mise_is_pinned
+  if missing=$(cd "$HOME" && "$HOME/.local/bin/mise" ls --missing 2>&1) && [ -z "$missing" ]; then
+    ok "mise's tools are installed"
+  else
+    bad "missing mise tools: $missing" "dotfiles update"
+  fi
+  while read -r dir name ref; do
+    plugin_is_pinned "$dir" "$ref" || old+=" $name"
+  done < <(plugin_pins)
+  if [ -z "$old" ]; then ok "plugins are at their pinned versions"; else bad "plugins not at their pinned version:$old" "dotfiles update"; fi
+  if has_part claude; then check "ccusage is at its pinned version ($CCUSAGE_PIN)" "dotfiles update" test "$(ccusage_version)" = "$CCUSAGE_PIN"; fi
+}
+
+# Signs in a throwaway repo, so 1Password or ssh-agent may ask you to approve it
+sign_test_commit() {
+  local dir status=0
+  dir=$(mktemp -d)
+  { git init -q "$dir" && timeout 60 git -C "$dir" commit -q -S --allow-empty -m test; } || status=1
+  rm -rf "$dir"
+  return $status
+}
+
+check_git() {
+  echo "Git"
+  if has_part 1password; then note "1Password may ask you to approve a signature"; fi
+  check "commits can be signed" "check user.signingkey in ~/.config/git/local (see README)" sign_test_commit
+  check "gh is logged in" "gh auth login" gh auth status
+}
+
+check_shell() {
+  echo "Shell"
+  check "zsh is the default shell" 'chsh -s "$(command -v zsh)"' \
+    grep -q '/zsh$' <(getent passwd "$(id -un)")
+}
+
+check_claude() {
+  echo "Claude Code"
+  check "claude is installed" "dotfiles update" test -x "$HOME/.local/bin/claude"
+  # The sandbox needs both; Claude Code refuses to start without it
+  check "the sandbox can start" "install bubblewrap; on Ubuntu, AppArmor may block it" \
+    bwrap --ro-bind / / --unshare-all true
+  check "socat is installed" "dotfiles update" command -v socat
+}
+
+case "${1:-}" in
+  update) exec "$repo/install.sh" ;;
+  configure) exec "$repo/install.sh" --configure ;;
+  doctor)
+    source setup/select.sh
+    source setup/plugins.sh
+    MISE_PIN=$(sed -n 's/^MISE_PIN=//p' setup/mise.sh)
+    mise_is_pinned() { [ "$("$HOME/.local/bin/mise" --version | cut -d' ' -f1)" = "$MISE_PIN" ]; }
+    choose_parts false false
+    check_repo
+    check_links
+    check_versions
+    if has_part zshrc; then check_shell; fi
+    if has_part git; then check_git; fi
+    if has_part claude; then check_claude; fi
+    echo
+    if [ "$problems" = 0 ]; then echo "All good."; else echo "$problems problem(s) found."; exit 1; fi
+    ;;
+  -h | --help | help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

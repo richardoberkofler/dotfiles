@@ -27,15 +27,21 @@ Under WSL, keep the keys in 1Password on Windows instead. Turn on its SSH agent 
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/richardoberkofler/dotfiles/main/install.sh)"
 ```
 
-It clones the repo to `~/dotfiles`, asks what this machine should get, installs the packages for your distro (`setup/`), makes zsh the default shell, and links the configs into `$HOME`. Then open a new terminal, and in tmux press prefix + `I` once to install its plugins.
+It clones the repo to `~/dotfiles`, asks what this machine should get, installs the packages for your distro (`setup/`), makes zsh the default shell, and installs the shell and tmux plugins, and links the configs into `$HOME`. Then open a new terminal.
 
-Rerunning `~/dotfiles/install.sh` is safe: it pulls, installs whatever is missing, and relinks. `--no-pull` skips the pull.
+### Day to day
+
+| Command | What it does |
+| --- | --- |
+| `dotfiles update` | pulls, installs whatever is missing, moves tools and plugins to their pinned versions, and relinks. The same as rerunning `~/dotfiles/install.sh`; safe at any time |
+| `dotfiles configure` | the same, but first asks again which parts this machine gets |
+| `dotfiles doctor` | checks links, versions, commit signing, logins and the Claude Code sandbox, and says how to fix what's wrong. Changes nothing |
 
 ### Choosing parts
 
 On the first run the installer asks about each part: `zshrc`, `git`, `tmux`, `starship`, `atuin`, `lazygit`, `vscode`, `claude` and `dotnet`. Leaving one out skips its config and its tools. Without `claude`, for example, there is no Claude Code, Bun, ccusage or sandbox packages. A few general tools (ripgrep, bat, gh, glab, uv, …) are always installed.
 
-The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `./install.sh --configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. Tools that mise installed drop off `PATH` in new shells. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything except the `windows` and `1password` parts is installed.
+The answers are saved in `~/.config/dotfiles/parts` and reused, so later runs only ask about parts that are new. To change them, run `dotfiles configure`. Deselecting a part unlinks its config, but doesn't uninstall anything. Tools that mise installed drop off `PATH` in new shells. To choose without questions, set `DOTFILES_PARTS="zshrc git tmux"`. Without a terminal and without saved answers, everything except the `windows` and `1password` parts is installed.
 
 With the `git` part, it also asks whether this is a work or personal machine and writes the [machine-local git config](#machine-local-git-config).
 
@@ -50,6 +56,7 @@ Each top-level folder is a stow package whose contents mirror `$HOME`:
 | `tmux` | tmux and its plugins |
 | `atuin`, `lazygit`, `starship` | those tools |
 | `mise` | versions of the tools every machine gets (always linked) |
+| `dotfiles` | the `dotfiles` command (always linked) |
 | `dotnet` | version of the .NET SDK |
 | `vscode` | VS Code user settings (Linux; under WSL, VS Code reads its settings on Windows: use the `windows` part) |
 | `1password` | git over SSH and commit signing with 1Password on Windows (WSL only) |
@@ -64,7 +71,7 @@ Under WSL the installer also offers the `windows` part. It has to be chosen: it'
 - merges `windows_terminal/settings.json` into Windows Terminal's settings and the VS Code settings from `vscode/` into VS Code's on Windows. Settings in the repo win, everything else there stays, such as your own profiles or interpreter paths. A dated `.bak` is kept whenever a file changes. Comments in these files are lost, but the `.bak` has them.
 - creates `.wslconfig` if you name a folder such as `D:\WSL`, so new distros and the swap file go there. An existing `.wslconfig` is never changed. Distros you already have stay where they are.
 
-To change a setting that's in the repo, change it there and rerun the installer, or the next run sets it back. The font, [JetBrainsMono Nerd Font](https://github.com/ryanoasis/nerd-fonts/releases), has to be installed on Windows by hand.
+To change a setting that's in the repo, change it there and run `dotfiles update`, or the next run sets it back. The font, [JetBrainsMono Nerd Font](https://github.com/ryanoasis/nerd-fonts/releases), has to be installed on Windows by hand.
 
 ## Everyday use
 
@@ -126,7 +133,7 @@ Claude Code rings the terminal bell when it finishes or needs an answer and you 
 
 ## Pinned tools
 
-[mise](https://mise.jdx.dev) installs atuin, glab, lazygit, sesh, starship and the .NET SDK, at the same versions on Arch and Ubuntu. Each part lists its own tool in `<part>/.config/mise/conf.d/`, so a machine only gets the tools of its parts. To update one, change its version there and rerun `install.sh`. A new tool needs a `# renovate:` comment above it, like the others have.
+[mise](https://mise.jdx.dev) installs atuin, glab, lazygit, sesh, starship and the .NET SDK, at the same versions on Arch and Ubuntu. Each part lists its own tool in `<part>/.config/mise/conf.d/`, so a machine only gets the tools of its parts. To update one, change its version there and run `dotfiles update`. A new tool needs a `# renovate:` comment above it, like the others have.
 
 On a machine set up before mise, the older copies stay installed, but the shell uses mise's.
 
@@ -136,17 +143,16 @@ For C#, the SDK builds .NET 10 projects. If a project's `global.json` asks for a
 
 Once a month [Renovate](https://docs.renovatebot.com) opens one pull request with all minor updates, and separate ones for major versions (`.github/renovate.json5`). Releases must be a week old; plugins pinned to a commit have no such delay, so look at their changes before merging. Nothing merges by itself. The "Dependency Dashboard" issue lists what is pending and can start an update early. This needs the [Renovate app](https://github.com/apps/renovate) on the repo.
 
-Merging only changes the pin. To apply it on a machine, pull and follow the last column, which is also how to update by hand:
+Merging only changes the pin. Run `dotfiles update` on each machine to apply it. To update something by hand, change its pin and do the same:
 
-| What | Pinned in | To update |
-| --- | --- | --- |
-| zinit and zsh plugins | `ver'<commit>'` in `zshrc/.zshrc` | change the hash, then `zinit update <plugin>` |
-| tmux plugins | `#<tag>` in `tmux/.config/tmux/tmux.conf` | change the tag, then prefix + `U` |
-| mise tools | `<part>/.config/mise/conf.d/` and `mise/.config/mise/config.toml` | change it, then rerun `install.sh` |
-| TPM | commit in `setup/common.sh` | change the hash, then check it out in `~/.tmux/plugins/tpm` |
-| mise | `MISE_PIN` in `setup/mise.sh` | change it, then rerun `install.sh` |
-| ccusage | version in `setup/common.sh` | change it, then `bun add -g ccusage@<version>` |
-| JetBrainsMono Nerd Font (Ubuntu) | version in `setup/ubuntu.sh` | change it, delete `~/.local/share/fonts/JetBrainsMono`, then rerun `install.sh` |
+| What | Pinned in |
+| --- | --- |
+| mise tools | `<part>/.config/mise/conf.d/` and `mise/.config/mise/config.toml` |
+| mise | `MISE_PIN` in `setup/mise.sh` |
+| zinit and zsh plugins | `ver'<commit>'` in `zshrc/.zshrc` (zinit: the commit after `checkout`) |
+| tmux plugins | `#<tag>` in `tmux/.config/tmux/tmux.conf` |
+| TPM, ccusage | `setup/plugins.sh` |
+| JetBrainsMono Nerd Font (Ubuntu) | `setup/ubuntu.sh`; only installed if missing, so delete `~/.local/share/fonts/JetBrainsMono` first |
 
 `tmux-fzf-url` has no release tags, so it follows its default branch.
 
@@ -166,5 +172,5 @@ A few consequences worth knowing:
 Every push runs [CI](.github/workflows/ci.yml):
 
 - **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks, tests of the [parts selection and git identity](.github/ci/test-select.sh) and the [Windows side](.github/ci/test-windows.sh), and a stow dry run.
-- **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin and tool versions, a C# build, starship config, and that no installer edited the repo. Then it reruns the installer with only some parts and checks that the rest is unlinked.
+- **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin and tool versions, `dotfiles doctor`, a C# build, starship config, and that no installer edited the repo. Then it reruns the installer with only some parts and checks that the rest is unlinked.
 - **install-ubuntu-parts**: installs only some parts on a fresh Ubuntu and checks that the other tools stay out.

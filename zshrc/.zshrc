@@ -28,7 +28,7 @@ bindkey '^n' history-search-forward
 
 # --- Zinit Plugin Manager (load early for plugin lazy loading) ---
 # zinit and every plugin are pinned to a commit: they run on every shell start,
-# so updates should be deliberate. To update one: change its hash, then `zinit update <plugin>`.
+# so updates should be deliberate. To update one: change its hash, then run `dotfiles update`.
 if [[ ! -f ~/.zinit/bin/zinit.zsh ]]; then
   mkdir -p ~/.zinit
   git clone https://github.com/zdharma-continuum/zinit ~/.zinit/bin

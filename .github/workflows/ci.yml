@@ -26,7 +26,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y zsh stow tmux
 
       - name: shellcheck
-        run: shellcheck -S warning install.sh setup/*.sh .github/ci/*.sh 1password/.local/bin/op-ssh-signer tmux/.config/tmux/*.sh
+        run: shellcheck -S warning install.sh setup/*.sh .github/ci/*.sh 1password/.local/bin/op-ssh-signer tmux/.config/tmux/*.sh dotfiles/.local/bin/dotfiles
 
       - name: Syntax checks
         run: |
@@ -42,7 +42,7 @@ jobs:
         run: bash .github/ci/test-windows.sh
 
       - name: stow dry run
-        run: stow -n -v -t "$HOME" 1password atuin claude dotnet git lazygit mise starship tmux vscode zshrc
+        run: stow -n -v -t "$HOME" 1password atuin claude dotfiles dotnet git lazygit mise starship tmux vscode zshrc
 
   # Runs the real installer on a fresh Ubuntu, so setup changes get executed,
   # not just syntax-checked. The image's `ubuntu` user has uid 1000, like the
@@ -70,8 +70,12 @@ jobs:
           chown -R ubuntu: /home/ubuntu/dotfiles
           sudo -u ubuntu -H env CI=true GITHUB_TOKEN="$GITHUB_TOKEN" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
 
-      - name: Run install.sh again
-        run: sudo -u ubuntu -H env CI=true GITHUB_TOKEN="$GITHUB_TOKEN" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
+      - name: Run install.sh again, with a plugin that isn't at its pinned version
+        run: |
+          sudo -u ubuntu -H git -C /home/ubuntu/.tmux/plugins/tpm checkout -q HEAD~1
+          if sudo -u ubuntu -H env CI=true bash -c 'PATH="$HOME/.local/bin:$PATH" dotfiles doctor' | tee /tmp/doctor; then exit 1; fi
+          grep 'not at their pinned version: tmux-plugins/tpm' /tmp/doctor
+          sudo -u ubuntu -H env CI=true GITHUB_TOKEN="$GITHUB_TOKEN" bash -c 'cd ~/dotfiles && ./install.sh --no-pull'
 
       - name: Check the result
         run: sudo -u ubuntu -H bash /home/ubuntu/dotfiles/.github/ci/check-install.sh
