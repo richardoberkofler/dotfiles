@@ -4,17 +4,17 @@ Issues and specs for this repo live as GitHub issues (`richardoberkofler/dotfile
 
 ## Running `gh` here
 
-`gh` only sees its login when it runs as a single command: with pipes, `&&`, a heredoc or `$(...)` it runs in the sandbox and fails for lack of auth. So:
+`gh` only sees its login when it runs as a single command, or piped only into `tee .scratch/<file>`: with other pipes, `&&`, a redirect, a heredoc or `$(...)`, or from a script, it runs in the sandbox and fails for lack of auth. So:
 
 - Write multi-line bodies to a file in `.scratch/` first and pass it with `--body-file`, never as a heredoc.
-- Filter output with `gh`'s own `--json … --jq '…'`, not by piping into `jq`.
+- Filter output with `gh`'s own `--json … --jq '…'`, not by piping into `jq`. Don't write `[.field …]` in the expression: Claude Code takes it for a path and denies the command. Use `{…}` or `map(…)`.
 - `view`, `list` and `diff` run without approval. Creating, editing, commenting, closing and every `gh api` call ask the user each time.
 
 ## Conventions
 
 - **Create an issue**: `gh issue create --title "..." --body-file .scratch/<file>.md`
 - **Read an issue**: `gh issue view <number> --comments`, or `--json title,body,labels,comments --jq '…'` for structured fields.
-- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
+- **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: (.labels | map(.name)), comments: (.comments | map(.body))}]'` with appropriate `--label` and `--state` filters.
 - **Comment on an issue**: `gh issue comment <number> --body-file .scratch/<file>.md` (a one-line `--body "..."` is fine too).
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
