@@ -95,6 +95,18 @@ grep -oP '@plugin "\K[^"#]+#[^"]+' "$HOME/.config/tmux/tmux.conf" | while IFS='#
   grep -qxF "$tag" <<<"$tags" || fail "$repo is at tags [${tags//$'\n'/ }], expected $tag"
 done
 
+echo "[*] atuin records commands typed in a terminal"
+# Needs a real terminal: `zsh -i -c` never runs the preexec and precmd hooks
+tmux -L atuin new-session -d zsh -i
+recorded() { ATUIN_SESSION=$(atuin uuid) atuin history list --format '{exit} {command}' | grep -qx '0 git --version'; }
+for _ in {1..10}; do
+  tmux -L atuin send-keys 'git --version' Enter
+  sleep 2
+  if recorded; then break; fi
+done
+tmux -L atuin kill-server
+recorded || fail "atuin has no finished 'git --version' in its history"
+
 echo "[*] No installer edited tracked files (e.g. appended to .zshrc)"
 changes=$(git -C "$HOME/dotfiles" status --porcelain)
 [[ -z $changes ]] || fail "installers changed the repo:"$'\n'"$changes"
