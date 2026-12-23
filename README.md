@@ -53,25 +53,41 @@ Not linked: `windows_terminal/` lives on the Windows side, so copy it there by h
 
 ## Machine-local git config
 
-This repo is public, so it holds no work hosts, work email addresses or private IPs. Settings that belong to one machine go in `~/.config/git/local`, which git reads last if it exists and this repo ignores. For example:
+This repo is public, so it holds no work hosts, work email addresses or private IPs. Settings that belong to one machine go in `~/.config/git/local`, which git reads last if it exists and this repo ignores. Without it, git uses the public GitHub identity from the repo.
+
+Every commit is signed, so each machine needs at least its signing key there:
 
 ```ini
 [user]
-	email = you@work.example
-[url "git@gitlab.work.example:"]
-	insteadOf = https://gitlab.work.example/
+	signingkey = ~/.ssh/id_ed25519.pub
 ```
 
-These values override everything in the tracked config, including the GitHub identity, so a work email set here also applies in GitHub repos. To keep the public identity there, add this below it:
+A work machine uses the work profile, except in repos with a GitHub remote:
 
 ```ini
+# ~/.config/git/local
+[user]
+	email = you@work.example
+	signingkey = ~/.ssh/work.pub
+[url "git@gitlab.work.example:"]
+	insteadOf = https://gitlab.work.example/
 [includeIf "hasconfig:remote.*.url:git@github.com:*/**"]
-	path = github
+	path = github.local
 [includeIf "hasconfig:remote.*.url:ssh://git@github.com/**"]
-	path = github
+	path = github.local
 [includeIf "hasconfig:remote.*.url:https://github.com/**"]
-	path = github
+	path = github.local
 ```
+
+```ini
+# ~/.config/git/github.local
+[include]
+	path = github
+[user]
+	signingkey = ~/.ssh/personal.pub
+```
+
+A new repo without a remote counts as work, so add the GitHub remote before the first commit.
 
 ## Updating plugins
 
