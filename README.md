@@ -113,9 +113,20 @@ Under WSL, the `1password` part makes git connect with Windows' `ssh.exe` and si
 
 A new repo without a remote counts as work, so add the GitHub remote before the first commit.
 
+## Projects and sessions
+
+Each project gets its own tmux session:
+
+| Keys | What |
+| --- | --- |
+| prefix + `o` | pick a running session or a folder ([sesh](https://github.com/joshmedeski/sesh)); a folder gets a new session. Folders come from zoxide, so `cd` into a project once first |
+| prefix + `Tab` | back to the previous session |
+
+Claude Code rings the terminal bell when it finishes or needs an answer and you seem to be away. You hear it from any session, and the status bar shows a red bell with that session's name until you visit it.
+
 ## Pinned tools
 
-[mise](https://mise.jdx.dev) installs atuin, glab, lazygit, starship and the .NET SDK, at the same versions on Arch and Ubuntu. Each part lists its own tool in `<part>/.config/mise/conf.d/`, so a machine only gets the tools of its parts. To update one, change its version there and rerun `install.sh`. A new tool needs a `# renovate:` comment above it, like the others have.
+[mise](https://mise.jdx.dev) installs atuin, glab, lazygit, sesh, starship and the .NET SDK, at the same versions on Arch and Ubuntu. Each part lists its own tool in `<part>/.config/mise/conf.d/`, so a machine only gets the tools of its parts. To update one, change its version there and rerun `install.sh`. A new tool needs a `# renovate:` comment above it, like the others have.
 
 On a machine set up before mise, the older copies stay installed, but the shell uses mise's.
 

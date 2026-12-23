@@ -1,0 +1,4 @@
+# Not in the mise registry, so the name says where it comes from
+[tools]
+# renovate: datasource=github-releases depName=joshmedeski/sesh
+"github:joshmedeski/sesh" = "2.39.0"
