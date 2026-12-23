@@ -3,7 +3,7 @@
 # Sourced by install.sh after mise, and by `dotfiles doctor`, which only compares.
 
 TPM_PIN=e261deb1b47614eed3400089ce7197dc68acc4eb
-CCUSAGE_PIN=20.1.2 # the status line in claude/.claude/settings.json runs it
+CCUSAGE_PIN=20.1.3 # the status line in claude/.claude/settings.json runs it
 
 # Public repos over HTTPS: without the git config, which would use SSH and need a key
 plugin_git() { GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 git "$@"; }

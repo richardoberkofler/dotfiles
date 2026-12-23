@@ -32,7 +32,7 @@ bindkey '^n' history-search-forward
 if [[ ! -f ~/.zinit/bin/zinit.zsh ]]; then
   mkdir -p ~/.zinit
   git clone https://github.com/zdharma-continuum/zinit ~/.zinit/bin
-  git -C ~/.zinit/bin checkout -q d7b10fcab51ea034aa7df5d241604b3e6bf46449
+  git -C ~/.zinit/bin checkout -q 839aa17dd2d2c45e0af4b377d9a70de29e63b499
 fi
 source ~/.zinit/bin/zinit.zsh
 
@@ -41,7 +41,7 @@ zinit wait lucid for \
   ver'4672ad5dd9ad68a7effc1476d65afb7c584ce2b3' zdharma-continuum/fast-syntax-highlighting
 zinit ice ver'85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5'
 zinit light zsh-users/zsh-autosuggestions
-zinit ice ver'80894dac232285a66df20c75ad21310640ffcb7d'
+zinit ice ver'8052f273b09baf70d9049f829d93b646e31b3c40'
 zinit light zsh-users/zsh-completions
 
 # --- Completion System ---
