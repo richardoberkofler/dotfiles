@@ -4,6 +4,17 @@ set -euo pipefail
 cd "$HOME"
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
+echo "[*] git: public identity by default, ~/.config/git/local overrides it"
+probe=$(mktemp -d)
+git init -q "$probe"
+[[ $(git -C "$probe" config user.email) == *@users.noreply.github.com ]] || fail "default git email isn't the public one"
+[[ ! -e .config/git/local ]] || fail "$HOME/.config/git/local already exists"
+printf '[user]\n\temail = ci@example.invalid\n' > .config/git/local
+local_email=$(git -C "$probe" config user.email)
+rm .config/git/local
+[[ $local_email == ci@example.invalid ]] || fail "$HOME/.config/git/local isn't read (email: $local_email)"
+rm -rf "$probe"
+
 # The git config rewrites GitHub URLs to SSH; CI has no key, so use plain HTTPS
 export GIT_CONFIG_GLOBAL=/dev/null TERM=xterm-256color
 # This script runs in bash, so add the user bin dirs that zshrc/.zshrc puts on PATH

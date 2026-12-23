@@ -82,7 +82,6 @@
   "python.analysis.inlayHints.pytestParameters": true,
   "python.analysis.inlayHints.variableTypes": true,
   "python.analysis.typeCheckingMode": "standard",
-  "python.defaultInterpreterPath": "C:\\Users\\u19n38\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
 
   "jupyter.askForKernelRestart": false,
 
@@ -119,14 +118,6 @@
   "sqliteViewer.maxFileSize": 4000,
   "cSpell.maxDuplicateProblems": 3,
   "cSpell.userWords": ["iterrows", "notna", "Oberkofler", "sqlmodel"],
-  "dart.flutterSdkPath": "C:\\Users\\Admin\\flutter",
-  "remote.SSH.remotePlatform": {
-    "192.168.110.50": "linux",
-    "192.168.110.51": "linux",
-    "10.1.2.31": "linux",
-    "10.1.2.11": "linux",
-    "10.1.1.11": "linux",
-  },
   "hediet.vscode-drawio.resizeImages": null,
   "remote.autoForwardPortsSource": "hybrid",
   "gitlens.graph.minimap.additionalTypes": ["localBranches", "stashes", "tags"],

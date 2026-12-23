@@ -62,6 +62,8 @@ mkdir -p "$HOME/.claude"
 for pkg in "${STOW_PACKAGES[@]}"; do
   while IFS= read -r -d '' f; do
     target="$HOME/${f#"$pkg"/}"
+    # Behind a linked folder, the "regular file" is the repo's own: leave it alone
+    [[ $(realpath -m "$target") == "$(pwd -P)"/* ]] && continue
     if [ -e "$target" ] && [ ! -L "$target" ] && [ ! -d "$target" ]; then
       echo "Backing up $target -> $target.bak"
       mv "$target" "$target.bak"
