@@ -8,41 +8,31 @@ echo "[*] git: public identity by default, ~/.config/git/local overrides it"
 probe=$(mktemp -d)
 git init -q "$probe"
 [[ $(git -C "$probe" config user.email) == *@users.noreply.github.com ]] || fail "default git email isn't the public one"
-[[ ! -e .config/git/local ]] || fail "$HOME/.config/git/local already exists"
+[[ ! -e .config/git/local ]] || fail "~/.config/git/local already exists"
 printf '[user]\n\temail = ci@example.invalid\n' > .config/git/local
 local_email=$(git -C "$probe" config user.email)
 rm .config/git/local
-[[ $local_email == ci@example.invalid ]] || fail "$HOME/.config/git/local isn't read (email: $local_email)"
+[[ $local_email == ci@example.invalid ]] || fail "~/.config/git/local isn't read (email: $local_email)"
 rm -rf "$probe"
 
 # The git config rewrites GitHub URLs to SSH; CI has no key, so use plain HTTPS
 export GIT_CONFIG_GLOBAL=/dev/null TERM=xterm-256color
-# This script runs in bash, so add the user bin dirs that home/dot_zshrc puts on PATH
+# This script runs in bash, so add the user bin dirs that zshrc/.zshrc puts on PATH
 export PATH="$HOME/.local/bin:$HOME/.atuin/bin:$PATH:$HOME/.bun/bin"
 
 echo "[*] Default shell is zsh"
 [[ $(getent passwd "$(id -un)" | cut -d: -f7) == */zsh ]] || fail "default shell is not zsh"
 
-echo "[*] Configs are linked from the repo"
+echo "[*] Configs are stowed from the repo"
 for f in .zshrc .config/git/config .config/git/ignore .config/git/github .config/atuin/config.toml \
   .config/lazygit/config.yml .config/starship.toml .config/tmux/tmux.conf \
   .config/Code/User/settings.json .claude/settings.json .claude/CLAUDE.md; do
   [[ $(realpath "$f") == "$HOME/dotfiles/"* ]] || fail "$HOME/$f is not linked into $HOME/dotfiles"
 done
 
-chezmoi verify || fail "chezmoi verify: \$HOME doesn't match the repo"
-
-echo "[*] Old stow links are migrated (CI planted a folded ~/.config/lazygit before the install)"
-[[ -d .config/lazygit && ! -L .config/lazygit ]] || fail "$HOME/.config/lazygit is still a link"
-[[ -f .config/lazygit/state.yml ]] || fail "lazygit's own state.yml was lost in the migration"
-[[ ! -e dotfiles/lazygit ]] || fail "the old lazygit package folder is still there"
-
-echo "[*] A regular file in a link's place is backed up (CI planted ~/.config/starship.toml)"
-grep -qx '# planted by CI' .config/starship.toml.bak || fail "starship.toml wasn't backed up"
-
 echo "[*] Tools are on the shell's PATH (also clones zinit and its plugins)"
 zsh -i -c '
-  for t in git zsh tmux chezmoi fzf eza zoxide rg jq direnv bwrap socat delta batcat fdfind tldr \
+  for t in git zsh tmux stow fzf eza zoxide rg jq direnv bwrap socat delta batcat fdfind tldr \
            lazygit atuin gh glab starship uv claude bun ccusage; do
     whence -p $t >/dev/null || { echo "missing: $t" >&2; exit 1; }
   done'

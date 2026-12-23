@@ -1,8 +1,0 @@
-# Written to ~/.config/chezmoi/chezmoi.toml by `chezmoi init`. Edit the template in the repo, not that file.
-sourceDir = {{ .chezmoi.workingTree | quote }}
-{{- if ne .chezmoi.os "windows" }}
-
-# Link plain files into the repo instead of copying them, so edits on either side are the same edit.
-# Windows only allows symlinks with Developer Mode or an extra right, so it gets copies.
-mode = "symlink"
-{{- end }}

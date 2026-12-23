@@ -1,8 +1,8 @@
 # dotfiles
 
-My shell, git, tmux, editor and Claude Code setup for Arch Linux and Ubuntu, natively or under WSL, and for native Windows. An installer sets up the tools and applies the configs with [chezmoi](https://www.chezmoi.io/).
+My shell, git, tmux, editor and Claude Code setup for Arch Linux and Ubuntu, natively or under WSL. One script installs the tools and links the configs into place with [GNU Stow](https://www.gnu.org/software/stow/).
 
-## Setting up Linux or WSL
+## Setting up a new machine
 
 **1. Install the basics**
 
@@ -29,58 +29,31 @@ It clones the repo to `~/dotfiles`, installs the packages for your distro (`setu
 
 Rerunning `~/dotfiles/install.sh` is safe: it pulls, installs whatever is missing, and relinks. `--no-pull` skips the pull.
 
-### Machines set up with stow
-
-This repo used GNU Stow before chezmoi. On such a machine, update once with:
-
-```bash
-cd ~/dotfiles && git pull && ./install.sh --no-pull
-```
-
-This removes the old links, moves files that apps had written into the repo back to `$HOME`, and links the configs again. Afterwards a plain `./install.sh` works as before.
-
-## Setting up Windows
-
-In PowerShell, without admin rights:
-
-```powershell
-winget install Git.Git   # then open a new terminal
-git clone https://github.com/richardoberkofler/dotfiles "$HOME\dotfiles"
-powershell -ExecutionPolicy Bypass -File "$HOME\dotfiles\install.ps1"
-```
-
-To load the profile in PowerShell 7 too, run `install.ps1` once more from `pwsh`. `-SkipPackages` applies only the configs. The first run keeps every file it replaces as `<file>.bak`.
-
-If the machine also has WSL, that's a separate machine to this repo: set it up as Linux, inside the distro.
-
 ## What's inside
 
-`home/` mirrors `$HOME`, with chezmoi's names: `dot_config` is `.config`, and a `.tmpl` file is a template.
+Each top-level folder is a stow package whose contents mirror `$HOME`:
 
-| Config | Linux, WSL | Windows |
-| --- | --- | --- |
-| zsh: zinit plugins, aliases, starship, zoxide, atuin, direnv | yes | |
-| PowerShell profile: starship, zoxide, aliases | | yes |
-| git: delta as pager, SSH signing, global ignore, GitHub identity | yes | yes |
-| tmux and its plugins | yes | |
-| lazygit, starship, atuin | yes | yes (atuin itself isn't installed) |
-| VS Code user settings (under WSL, VS Code reads the Windows ones) | yes | yes |
-| Windows Terminal | | yes |
-| Claude Code settings and global `CLAUDE.md` | yes | |
+| Package | Configures |
+| --- | --- |
+| `zshrc` | zsh: zinit plugins, PATH, aliases, starship prompt, zoxide, atuin history, direnv |
+| `git` | git config (delta as pager, SSH signing), global ignore, GitHub identity (`~/.config/git/github`) |
+| `tmux` | tmux and its plugins |
+| `atuin`, `lazygit`, `starship` | those tools |
+| `vscode` | VS Code user settings (Linux; under WSL, VS Code reads its settings on Windows) |
+| `claude` | Claude Code settings and the global `CLAUDE.md` |
 
-`home/.chezmoiignore` decides what goes where. The Claude Code settings stay off Windows because they require the sandbox, which only exists in WSL2 there: Claude Code would exit at startup.
+Not linked: `windows_terminal/` lives on the Windows side, so copy it there by hand.
 
 ## Everyday use
 
-- **On Linux, edit configs in the repo.** They're linked, so changes apply right away. After adding a *new* file under `home/`, run `chezmoi apply`.
-- **On Windows, configs are copies**, because links need Developer Mode there. After a change in the repo, run `chezmoi apply`. After a change in an app's own settings, `chezmoi re-add` copies it into the repo. VS Code's and lazygit's files are templates on Windows, so change those in the repo. `chezmoi diff` shows what differs.
+- **Edit configs in the repo.** They're linked, so changes apply right away. After adding a *new* file to a package, link it with `stow -R <package>`.
 - **Python venvs** activate through direnv, only in folders you've allowed:
   `echo 'source .venv/bin/activate' > .envrc && direnv allow`
 - **On Ubuntu**, `bat` and `fd` are aliases for Debian's `batcat` and `fdfind`.
 
 ## Machine-local git config
 
-This repo is public, so it holds no work hosts, work email addresses or private IPs. Settings that belong to one machine go in `~/.config/git/local`, which git reads last if it exists. For example:
+This repo is public, so it holds no work hosts, work email addresses or private IPs. Settings that belong to one machine go in `~/.config/git/local`, which git reads last if it exists and this repo ignores. For example:
 
 ```ini
 [user]
@@ -106,17 +79,16 @@ Everything that runs on every shell start is pinned, so updates are deliberate:
 
 | What | Pinned in | To update |
 | --- | --- | --- |
-| zinit and zsh plugins | `ver'<commit>'` in `home/dot_zshrc` | change the hash, then `zinit update <plugin>` |
-| tmux plugins | `#<tag>` in `home/dot_config/tmux/tmux.conf` | change the tag, then prefix + `U` |
+| zinit and zsh plugins | `ver'<commit>'` in `zshrc/.zshrc` | change the hash, then `zinit update <plugin>` |
+| tmux plugins | `#<tag>` in `tmux/.config/tmux/tmux.conf` | change the tag, then prefix + `U` |
 | TPM | commit in `setup/common.sh` | change the hash, then check it out in `~/.tmux/plugins/tpm` |
-| chezmoi (Ubuntu) | version and checksums in `setup/ubuntu.sh` | change them, delete `~/.local/bin/chezmoi`, then rerun `install.sh` |
 | ccusage | version in `setup/common.sh` | change it, then `bun add -g ccusage@<version>` |
 
 `tmux-fzf-url` has no release tags, so it follows its default branch. lazygit and starship come from their official releases rather than apt, because the configs use options apt's older versions don't know.
 
 ## Claude Code
 
-`home/dot_claude/settings.json` runs Claude's shell commands in a sandbox: writes stay in the working directory, network goes to an allowlist of domains, and credential files and session sockets are hidden. git, gh and glab need SSH keys, signing and their logins, so they run outside the sandbox when called on their own and are governed by permission rules instead: reads are allowed, commits and pushes ask, force-pushes are denied. `home/dot_claude/CLAUDE.md` tells Claude how to work within this.
+`claude/.claude/settings.json` runs Claude's shell commands in a sandbox: writes stay in the working directory, network goes to an allowlist of domains, and credential files and session sockets are hidden. git, gh and glab need SSH keys, signing and their logins, so they run outside the sandbox when called on their own and are governed by permission rules instead: reads are allowed, commits and pushes ask, force-pushes are denied. `claude/.claude/CLAUDE.md` tells Claude how to work within this.
 
 A few consequences worth knowing:
 
@@ -128,6 +100,5 @@ A few consequences worth knowing:
 
 Every push runs [CI](.github/workflows/ci.yml):
 
-- **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck and syntax checks.
+- **lint**: gitleaks scans the whole history for secrets (known false positives in `.gitleaksignore`), plus shellcheck, syntax checks and a stow dry run.
 - **install-ubuntu**: runs `install.sh` on a fresh Ubuntu container, then [checks](.github/ci/check-install.sh) the result: default shell, links, tools, plugin pins, starship config, and that no installer edited the repo.
-- **install-windows**: runs `install.ps1` without the WinGet packages on native Windows, then [checks](.github/ci/check-install.ps1) the configs.

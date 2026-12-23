@@ -15,7 +15,7 @@ fi
 
 # bubblewrap + socat: required by the Claude Code sandbox.
 # -Syu (full upgrade) is deliberate: Arch doesn't support installing on a partially upgraded system.
-sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide htop chezmoi \
+sudo pacman -Syu --noconfirm --needed git zsh tmux curl unzip base-devel fzf eza lazygit starship zoxide htop stow \
   ripgrep atuin jq playerctl cloc direnv glab github-cli bubblewrap socat \
   git-delta bat fd tealdeer \
   python-pip python-setuptools python-wheel python-build
@@ -26,7 +26,7 @@ if ! command -v yay &>/dev/null; then
   (cd /tmp/yay && makepkg -si --noconfirm)
 fi
 
-# pipx's ~/.local/bin is on PATH via home/dot_zshrc (no `pipx ensurepath`, which edits it)
+# pipx's ~/.local/bin is on PATH via zshrc/.zshrc (no `pipx ensurepath`, which edits it)
 yay -S --needed --noconfirm python-pipx
 
 if grep -qEi "(Microsoft|WSL)" /proc/version >/dev/null 2>&1; then

@@ -1,4 +1,4 @@
-# Global git ignore, linked to ~/.config/git/ignore
+# Global git ignore, stowed to ~/.config/git/ignore
 *.log
 
 # Claude Code

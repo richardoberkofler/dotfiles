@@ -1,9 +1,8 @@
+tmux/plugins/
 fzf
 history.txt
+tmux/.config/tmux/plugins
 claude-audit/
 # Machine-local git config: names work hosts and identities, never commit it
-home/dot_config/git/local
-home/dot_config/git/*.local
-# The same, where it sat before the move to chezmoi, until install.sh has moved it
 git/.config/git/local
 git/.config/git/*.local
